@@ -2,29 +2,26 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import { assertPublicFiles } from './site-manifest.mjs';
+import { securityHeaders } from './site-security.mjs';
 const root=path.resolve('dist');
 const files=JSON.parse(await fs.readFile('public-files.json','utf8'));
+assertPublicFiles(files);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2','.jpg':'image/jpeg','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.mp4':'video/mp4','.glb':'model/gltf-binary'};
 const map={};let size=0;
-for(const file of files){const data=await fs.readFile(path.join(root,file));size+=data.length;map['/'+file]={data:data.toString('base64'),size:data.length,type:mime[path.extname(file)]||'application/octet-stream',etag:'"'+createHash('sha256').update(data).digest('hex').slice(0,24)+'"'};}
+for(const file of files){const data=await fs.readFile(path.join(root,file));size+=data.length;map['/'+file]={data:data.toString('base64'),size:data.length,type:mime[path.extname(file)]||'application/octet-stream',etag:'"'+createHash('sha256').update(data).digest('hex').slice(0,24)+'"',...(file.endsWith('.html')?{security:securityHeaders(data.toString('utf8'))}:{})};}
 const handler=`
 const decoded=new Map();
-const security={
- 'X-Content-Type-Options':'nosniff',
- 'Referrer-Policy':'strict-origin-when-cross-origin',
- 'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
- 'X-Frame-Options':'SAMEORIGIN',
- 'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action mailto:"
-};
+const security=${JSON.stringify(securityHeaders())};
 export default {
  async fetch(request){
   if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{...security,'Allow':'GET, HEAD','Content-Type':'text/plain; charset=utf-8'}});
   let pathname;try{pathname=decodeURIComponent(new URL(request.url).pathname);}catch{return new Response('Invalid URL',{status:400,headers:security});}
   if(pathname==='/')pathname='/index.html';
-  if(['/terms','/privacy','/project-policy'].includes(pathname))pathname+='.html';
+  if(['/terms','/privacy','/cookies','/project-policy','/refunds','/accessibility','/security','/policies','/credits'].includes(pathname))pathname+='.html';
   const found=Object.hasOwn(files,pathname);
   const key=found?pathname:'/404.html';const file=files[key];
-  const headers={...security,'Content-Type':file.type,'ETag':file.etag,'Cache-Control':file.type.startsWith('text/html')?'no-cache':'public, max-age=0, must-revalidate'};
+  const headers={...security,...file.security,'Content-Type':file.type,'ETag':file.etag,'Cache-Control':file.type.startsWith('text/html')?'no-cache':'public, max-age=0, must-revalidate'};
   if(found&&request.headers.get('If-None-Match')===file.etag)return new Response(null,{status:304,headers});
   headers['Content-Length']=String(file.size);
   if(file.type.startsWith('video/'))headers['Accept-Ranges']='bytes';

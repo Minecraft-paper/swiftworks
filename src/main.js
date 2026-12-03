@@ -1,9 +1,12 @@
+import { validateProjectBrief, buildProjectDraft } from './enquiry.js';
 const root=document.documentElement,system=matchMedia('(prefers-color-scheme: dark)'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),switcher=document.querySelector('#scheme-toggle');
 let manual=null;try{const saved=localStorage.getItem('swiftworks-scheme');if(['day','night'].includes(saved))manual=saved}catch{}
 function scheme(value){root.dataset.scheme=value;root.style.colorScheme=value==='night'?'dark':'light';switcher.setAttribute('aria-checked',String(value==='night'));switcher.querySelector('[data-scheme-label]').textContent=value==='night'?'Night':'Day';switcher.title=value==='night'?'Use day palette':'Use night palette'}
 scheme(root.dataset.scheme||(system.matches?'night':'day'));switcher.disabled=false;requestAnimationFrame(()=>requestAnimationFrame(()=>root.dataset.paletteReady='true'));
 switcher.addEventListener('click',()=>{manual=root.dataset.scheme==='night'?'day':'night';try{localStorage.setItem('swiftworks-scheme',manual)}catch{}scheme(manual)});
 system.addEventListener('change',event=>{if(!manual)scheme(event.matches?'night':'day')});addEventListener('storage',event=>{if(event.key==='swiftworks-scheme'){manual=['day','night'].includes(event.newValue)?event.newValue:null;scheme(manual||(system.matches?'night':'day'))}});
+const clearPreference=document.querySelector('[data-clear-preference]');
+if(clearPreference){clearPreference.disabled=false;clearPreference.addEventListener('click',()=>{manual=null;let cleared=true;try{localStorage.removeItem('swiftworks-scheme')}catch{cleared=false}scheme(system.matches?'night':'day');document.querySelector('[data-preference-status]').textContent=cleared?'Saved theme cleared. This page now follows your system preference.':'This page now follows your system preference. Your browser blocked storage changes; use its site-data settings to remove a saved preference.'})}
 
 let librariesPromise,motionDispose,motionVersion=0;
 function libraries(){return librariesPromise??=(async()=>{for(const[name,url]of[['gsap','vendor/gsap.min.js'],['ScrollTrigger','vendor/ScrollTrigger.min.js']])if(!window[name])await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.onload=resolve;script.onerror=()=>{script.remove();reject(Error(name+' could not load'))};document.head.append(script)})})().catch(error=>{librariesPromise=null;throw error})}
@@ -17,4 +20,26 @@ addEventListener('pagehide',()=>{motionVersion++;motionDispose?.();motionDispose
 addEventListener('pageshow',event=>{if(event.persisted){motion();ascii();footer()}});
 
 const form=document.querySelector('#project-form');
-if(form){form.noValidate=true;const fields=[...form.querySelectorAll('input,textarea')],status=document.querySelector('#form-status');form.querySelector('button').disabled=false;let dirty=false;const errors={name:'Enter your name.',email:'Enter a valid email address.',brief:'Tell us a little about your project.'};const clear=field=>{field.removeAttribute('aria-invalid');document.getElementById(field.id+'-error').textContent=''};for(const field of fields)field.addEventListener('input',()=>{dirty=fields.some(input=>input.value.trim());clear(field);status.textContent=''});form.addEventListener('submit',event=>{event.preventDefault();let first=null;for(const field of fields){clear(field);if(!field.value.trim()||!field.checkValidity()){field.setAttribute('aria-invalid','true');document.getElementById(field.id+'-error').textContent=errors[field.id];first??=field}}if(first){first.focus();return}const[name,email,brief]=fields.map(field=>field.value.trim());location.href=`mailto:cewpty@gmail.com?cc=ronaldoswy7%40gmail.com&subject=${encodeURIComponent('SwiftWorks project brief')}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nProject brief:\n${brief}`)}`;status.textContent='Review and send the draft in your email app. Nothing has been delivered by this website.'});addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}})}
+if(form){
+ form.noValidate=true;
+ const fields=[...form.querySelectorAll('input,textarea')],status=document.querySelector('#form-status');
+ form.querySelector('button').disabled=false;
+ let dirty=false;
+ const clear=field=>{field.removeAttribute('aria-invalid');document.getElementById(field.id+'-error').textContent=''};
+ for(const field of fields)field.addEventListener('input',()=>{dirty=fields.some(input=>input.value.trim());clear(field);status.textContent=''});
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(fields.map(field=>[field.name,field.value]));
+  const errors=validateProjectBrief(data);
+  let first=null;
+  for(const field of fields){
+   clear(field);
+   const message=errors[field.name]||(!field.checkValidity()?'Enter a valid email address.':'');
+   if(message){field.setAttribute('aria-invalid','true');document.getElementById(field.id+'-error').textContent=message;first??=field}
+  }
+  if(first){first.focus();return}
+  try{location.href=buildProjectDraft(data);status.textContent='Review and send the draft in your email app. Nothing has been delivered by this website.'}
+  catch{status.textContent='The draft could not open. Copy your brief and email either studio address directly. Your input is still here.'}
+ });
+ addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
+}

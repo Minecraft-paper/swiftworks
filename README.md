@@ -27,6 +27,8 @@ brushstrokes, the painted ship transition, and translucent text cards.
 ```sh
 node package-pages.mjs
 npm run verify
+npm run verify:security
+npm audit --omit=dev
 ```
 
 Checks cover the generated files, links, response behavior, theme bootstrap,
@@ -42,6 +44,9 @@ is included in the public deployment.
   Cloudflare Pages Advanced Mode.
 - `verify.mjs`: checks the local build.
 - `verify-production.mjs`: compares the live site against the local build.
+- `site-manifest.mjs`: explicit public file allowlist used by the build and packager.
+- `site-security.mjs`: CSP hashes and shared security headers.
+- `policies.mjs`: factual policy content and pending business-identity disclosures.
 
 Generated output, deployment records, local screenshots, original artwork
 masters, and environment files are excluded from Git.
@@ -51,6 +56,26 @@ masters, and environment files are excluded from Git.
 The form validates the project details and opens a draft in the visitor's email
 app. The visitor reviews and sends it there. No email-delivery endpoint is
 connected, and the website does not claim that a message has been delivered.
+
+## Security and policies
+
+The site blocks arbitrary inline scripts, remote scripts, framing and native
+form submissions. Its prepaint theme script is authorized by a content hash.
+Inline style attributes remain permitted for GSAP animation; inline style
+elements need a matching hash. HTTPS, resource isolation and other response
+headers are set by the Pages Worker, including on errors.
+
+Read the [policy index](https://swiftworks.pages.dev/policies.html) and
+[security reporting policy](SECURITY.md). There are no optional tracking tags
+or embeds, and no enquiry-delivery endpoint. The cookie page lets visitors
+clear the saved appearance preference. Country, legal operator, address,
+registration and jurisdiction-specific terms still require owner confirmation.
+
+`verify:security` needs `npm ci` first. It checks headers, CSP hashes, private
+routes, draft encoding, the deployment allowlist and credential patterns in
+available Git history. It also compares bundled GSAP and Lenis distribution
+files against installed dependencies; synchronize `src/vendor/` when updating
+those packages. Pattern scans are not a guarantee that every secret is absent.
 
 ## Deployment
 

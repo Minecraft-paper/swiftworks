@@ -18,3 +18,16 @@
 @media(pointer:fine){html{overscroll-behavior:none}}
 input,textarea{background:#261a24}input::placeholder,textarea::placeholder{color:#c4b6c2;opacity:1}.footer-links,.footer-line,.footer-line small{font-size:12px}.scheme-toggle{font-size:12px}
 @media(max-width:600px){.scene-world img{object-position:75% center}.footer-links{font-size:12px}}
+.policy{overflow-wrap:anywhere}
+.policy .policy-updated{font-size:13px;margin:0 0 16px}
+.policy h1{margin-bottom:24px;text-wrap:balance}
+.policy-nav{display:flex;flex-wrap:wrap;gap:8px 24px;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:32px}
+.policy-nav a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.policy ul{padding-left:24px;margin-top:20px;color:var(--muted);font-size:16px}
+.policy li+li{margin-top:12px}
+.storage-details{font-size:16px;line-height:1.7;margin-top:24px}
+.storage-details dt{font-weight:650;margin-top:16px}
+.storage-details dd{margin:4px 0 0;color:var(--muted)}
+.policy-action{display:inline-flex;align-items:center;min-height:48px;margin-top:24px;padding:12px 20px;border:1px solid var(--maple);background:var(--maple);color:var(--cream);font:inherit;cursor:pointer}
+@media(hover:hover){.policy-action:hover{background:var(--plum);border-color:var(--plum)}}
+.policy-action:disabled{cursor:not-allowed;opacity:.6}
