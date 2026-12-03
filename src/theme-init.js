@@ -1,0 +1,1 @@
+(()=>{let saved=null;try{saved=localStorage.getItem('swiftworks-scheme')}catch{}const scheme=saved==='day'||saved==='night'?saved:matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';document.documentElement.dataset.scheme=scheme;document.documentElement.style.colorScheme=scheme==='night'?'dark':'light'})();

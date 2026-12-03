@@ -1,0 +1,6 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const files=JSON.parse(await fs.readFile('public-files.json','utf8')),results=[];
+for(let i=0;i<files.length;i+=6)await Promise.all(files.slice(i,i+6).map(async file=>{const response=await fetch('https://swiftworks.pages.dev/'+file,{headers:{'Cache-Control':'no-cache'}});assert.equal(response.status,200,file);const bytes=Buffer.from(await response.arrayBuffer());assert.deepEqual(bytes,await fs.readFile('dist/'+file),file+' published bytes');results.push({file,status:response.status,bytes:bytes.length})}));
+const home=await fetch('https://swiftworks.pages.dev/',{headers:{'Cache-Control':'no-cache'}});assert.equal(home.status,200);assert.ok((await home.text()).includes('Bring your world'));
+for(const file of ['folio.html','cadence.html','studio-study.html','assets/cycling-cutout.webp','assets/architecture-1600.webp','qa-full/','missing'])assert.equal((await fetch('https://swiftworks.pages.dev/'+file)).status,404,file);
+await fs.writeFile('verification/production-checks.json',JSON.stringify({root:200,files:results.sort((a,b)=>a.file.localeCompare(b.file)),prototypeRoutes:'404',privateQa:'404'},null,2));console.log(`PASS: production root and all ${files.length} public files match the final build; rejected routes return404.`);

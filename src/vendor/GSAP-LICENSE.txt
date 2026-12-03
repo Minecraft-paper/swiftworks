@@ -1,0 +1,5 @@
+GSAP and ScrollTrigger 3.15.1, Copyright 2008–2026 GreenSock.
+The unmodified distribution files retain their license headers.
+Standard no-charge license: https://gsap.com/standard-license/
+Package: https://www.npmjs.com/package/gsap/v/3.15.1
+This library is not licensed under MIT.

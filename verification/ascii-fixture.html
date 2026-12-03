@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Local ASCII renderer verification</title><style>body{margin:24px;background:#171717;color:white;font:14px system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,240px);gap:16px}article{position:relative;width:240px;height:180px;background:#050706}canvas{display:block;width:240px;height:150px}button{display:none}p{margin:4px}</style><h1>Local renderer fixtures</h1><main></main><script type="module">
+import {initAsciiBackground} from '/ascii-background.js';import {GATE_RECIPE} from '/gate-recipe.js';
+const modes=['characters','dither','mosaic','pixel','dots','cross','diamond','voxel','lego','mixed','lines','diagonal','braille','disco','hexdump','matrix','rings','hearts','stars','hexagons','triangles','bubbles','hatch','contour','halfblocks'];
+const cases=modes.map(mode=>({name:mode,recipe:{...GATE_RECIPE,animated:false,renderMode:mode,cellSize:6}}));
+for(const name of Object.keys(GATE_RECIPE.pfx))cases.push({name:'pfx-'+name,recipe:{...GATE_RECIPE,animated:false,cellSize:6,pfx:{[name]:{enabled:true,intensity:65}}}});
+for(const type of ['gaussian','directional','tilt','lens','progressive'])cases.push({name:'blur-'+type,recipe:{...GATE_RECIPE,animated:false,blurType:type}});
+const mask=document.createElement('canvas');mask.width=240;mask.height=180;const mc=mask.getContext('2d');mc.fillStyle='white';mc.beginPath();mc.arc(120,90,60,0,Math.PI*2);mc.fill();
+for(const invert of [false,true])cases.push({name:'mask-'+invert,recipe:{...GATE_RECIPE,animated:false,mask:{...GATE_RECIPE.mask,enabled:true,dataUrl:mask.toDataURL(),invert}}});
+cases.push({name:'lights',recipe:{...GATE_RECIPE,animated:false,lights:{enabled:true,points:[{x:.5,y:.5,radius:.3,intensity:80}]}}});
+for(const item of cases){const article=document.createElement('article'),canvas=document.createElement('canvas'),button=document.createElement('button'),label=document.createElement('p');canvas.dataset.source='/assets/voyage-800.webp';canvas.dataset.case=item.name;label.textContent=item.name;article.append(canvas,button,label);document.querySelector('main').append(article);try{await initAsciiBackground(canvas,button,item.recipe); const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data; let marks=0; for(let i=0;i<pixels.length;i+=4)if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>35)marks++;canvas.dataset.marks=String(marks)}catch(error){article.dataset.error=String(error)}}
+document.documentElement.dataset.fixturesReady='true';
+</script></html>
