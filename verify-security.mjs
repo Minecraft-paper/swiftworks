@@ -81,11 +81,11 @@ for (const [field, value] of [['name', ''], ['name', 'x'.repeat(101)], ['name', 
 const attackText = '<img src=x onerror=alert(1)> &bcc=attacker@example.com\nSubject: injected';
 const draft = new URL(buildProjectDraft({ ...valid, name: 'Studio 👋', brief: attackText }));
 assert.equal(draft.protocol, 'mailto:');
-assert.equal(draft.pathname, 'cewpty@gmail.com');
-assert.equal(draft.searchParams.get('cc'), 'ronaldoswy7@gmail.com');
+assert.equal(draft.pathname, 'goodworksbyswiftworks@gmail.com');
+assert.equal(draft.searchParams.get('cc'), null);
 assert.equal(draft.searchParams.get('subject'), 'SwiftWorks project brief');
 assert.equal(draft.searchParams.get('bcc'), null);
-assert.deepEqual([...draft.searchParams.keys()], ['cc', 'subject', 'body']);
+assert.deepEqual([...draft.searchParams.keys()], ['subject', 'body']);
 assert.ok(draft.searchParams.get('body').endsWith(attackText));
 assert.ok(!buildProjectDraft({ ...valid, brief: attackText }).includes('<img'));
 

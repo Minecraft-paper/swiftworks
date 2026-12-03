@@ -23,6 +23,6 @@ export function validateProjectBrief(data) {
 export function buildProjectDraft(data) {
   if (Object.keys(validateProjectBrief(data)).length) throw new TypeError('Invalid project brief.');
   const body = `Name: ${data.name.trim()}\nEmail: ${data.email.trim()}\n\nProject brief:\n${data.brief.trim()}`;
-  return 'mailto:cewpty@gmail.com?cc=ronaldoswy7%40gmail.com&subject=' +
+  return 'mailto:goodworksbyswiftworks@gmail.com?subject=' +
     encodeURIComponent('SwiftWorks project brief') + '&body=' + encodeURIComponent(body);
 }
