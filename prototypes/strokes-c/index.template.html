@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head>{{head}}<title>SwiftWorks: Strokes C, Your hand</title><style>#art{position:fixed;inset:0;width:100%;height:100svh;z-index:0}main,footer{position:relative;z-index:1}.masthead{position:fixed;inset-inline:0;background:none;z-index:50}.masthead-inner{width:calc(100% - 96px)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.services{padding:128px 48px 140px}.services h2{font-size:clamp(60px,8.4vw,148px);line-height:.88}.services ul{list-style:none;margin:72px 0 0;padding:0}.services li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:baseline;gap:48px;padding:26px 0}.services h3{font-size:clamp(44px,5.6vw,92px)}.services li p{max-width:44ch}@media(max-width:800px){.masthead-inner{width:calc(100% - 40px)}.services{padding:80px 20px}.services li{grid-template-columns:1fr;gap:12px}}.no-gl .sr{position:static;width:auto;height:auto;clip-path:none}.no-gl #art{background:url(/assets/sea-1600.webp) 65%/cover}</style><style>
+:root{--g:#c9d8d2;--k:#10302f;--c:#a5432a;--focus:#10302f}:root[data-scheme=night]{--g:#12282b;--k:#eef3e6;--c:#f0cfae;--focus:#eef3e6}body{background:var(--g);color:var(--k)}.masthead{color:var(--k)}
+.hero{height:200svh}.hero>div{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;padding:0 48px 52px;gap:48px}.hero h1{font-size:clamp(72px,9.6vw,172px);line-height:.84;letter-spacing:-.04em}.hero .side{justify-self:end;text-align:left}.hero .side p{font-size:16px}.hero .side a{text-decoration:underline;text-underline-offset:6px;min-height:44px;display:inline-flex;align-items:center}.hint{color:color-mix(in srgb,var(--c) 45%,var(--k));margin-bottom:14px}@media(hover:none){.hint{display:none}}
+.stop{min-height:140svh;display:flex;align-items:center;padding:0 72px}.stop:nth-child(odd){justify-content:flex-end}.stop h2{font-size:clamp(46px,4.8vw,80px);line-height:.94}.stop h3{font-size:clamp(84px,9vw,160px);line-height:.84}.stop p{margin-top:20px;font-size:18px;max-width:34ch}.end p{font:400 clamp(60px,7vw,124px)/.88 'Instrument Serif',serif;letter-spacing:-.03em;max-width:none;margin:0}
+.art-card {
+  width: fit-content;
+  max-width: min(500px, 100%);
+  padding: 32px;
+  background: var(--g);
+  background: color-mix(in srgb, var(--g) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k) 24%, transparent);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+}
+.end .art-card { max-width: 100%; }
+.hero-fabric {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero .art-card {
+  position: relative;
+  z-index: 1;
+  padding: 24px;
+}
+.hero .side { max-width: min(350px, 100%); }
+.services{background:#10302f;color:#eef3e6;--focus:#eef3e6}
+@media(max-width:800px){.hero>div{grid-template-columns:1fr;padding:0 24px 30px;gap:18px;align-content:end}.hero h1{font-size:18vw}.hero .side{justify-self:start}.stop{padding:0 28px}.stop p{font-size:16px}}
+@media (max-width: 800px) {
+  .art-card { padding: 24px; }
+  .hero .art-card { padding: 16px; }
+  .end p { font-size: clamp(36px, 12vw, 60px); }
+}
+</style></head><body id="top"><a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="masthead-inner shell"><a class="wordmark" href="#top">swiftworks.</a><nav aria-label="Main navigation"><a href="#approach">Approach</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>{{toggle}}</div></header><canvas id="art" role="img" aria-label="A chalk underdrawing of a seascape that fills with brush strokes as you move over it, then becomes a ship"></canvas>
+<main id="main"><section class="hero"><div>
+<div class="hero-fabric" aria-hidden="true"><img class="scene-silk" src="/assets/silk.webp" width="1400" height="466" alt="" decoding="async"></div>
+<h1 class="art-card">Bring your<br>world to<br>the web.</h1><div class="side art-card"><p class="hint">Move your cursor to paint.</p><p>Original websites for businesses with something of their own to say. Conceived, designed, and built by SwiftWorks.</p><a href="#approach">Meet the studio</a></div></div></section>
+<section class="stop" id="approach"><div class="art-card"><h2>A website should feel like it could only be yours.</h2><p>We begin with the character of your business, then give it a place on the web. Clear thinking, an imaginative point of view, and care in the making.</p></div></section>
+<section class="stop"><div class="art-card"><h3>Listen.</h3><p>We learn what you do, who you serve, and what your website needs to make possible.</p></div></section>
+<section class="stop"><div class="art-card"><h3>Shape.</h3><p>We bring structure, content, and a visual direction together before anything is built.</p></div></section>
+<section class="stop"><div class="art-card"><h3>Build.</h3><p>We turn that direction into a working site, check the details, and help you launch.</p></div></section>
+<section class="stop end"><div class="art-card"><p>Your story,<br>in a new form.</p></div></section>
+<section class="services" id="services"><h2>From a thought<br>to a living website.</h2><ul><li><h3>Website design</h3><p>Page structure, visual identity, and the details that help customers find their way.</p></li><li><h3>Web development</h3><p>A responsive, accessible build that carries the design across every screen.</p></li><li><h3>Launch &amp; support</h3><p>Final checks, a considered handover, and ongoing help agreed around what you need.</p></li></ul></section>{{enquiry}}</main>{{footer}}
+<script type="module">
+import{image,loop,perspective,lookAt,mul,smooth,clamp,night,reduce}from'./gl.js?5';import{Swarm,analyse,paint,sketch,cover,layersFor,hex,sizer,begin,pointer,rebuild}from'./swarm.js?8';
+
+const fabric = document.querySelector('.hero-fabric img');
+let fabricFrame = null;
+let fabricProgress = -1;
+function updateFabric() {
+  fabricFrame = null;
+  const progress = reduce.matches ? 0 : clamp(scrollY / (innerHeight * .85));
+  if (progress === fabricProgress) return;
+  fabricProgress = progress;
+  fabric.style.transform = `translate3d(${-18 * progress}%, ${42 * progress}%, 0) scale(${1 + .08 * progress})`;
+  fabric.style.opacity = 1 - smooth(.45, 1, progress);
+}
+function queueFabricUpdate() {
+  if (fabricFrame === null) fabricFrame = requestAnimationFrame(updateFabric);
+}
+addEventListener('scroll', queueFabricUpdate, { passive: true });
+addEventListener('resize', queueFabricUpdate);
+reduce.addEventListener('change', queueFabricUpdate);
+updateFabric();
+
+const canvas=document.querySelector('#art'),N=innerWidth<800?26000:50000,sw=new Swarm(canvas,N,{states:2});
+if(sw.gl){const gl=sw.gl,M=innerWidth<800?7000:14000,chalk=new Swarm(canvas,M,{gl,states:2}),[sea,ship]=(await Promise.all(['sea','voyage'].map(n=>image(`/assets/${n}-1600.webp`)))).map(i=>analyse(i,600)),L=layersFor(N),layer=i=>i<L[0]?0:i<L[0]+L[1]?1:2;
+let asp=1,rect,pos,cells,shipUv,grow=new Float32Array(N).fill(-9),on=new Uint8Array(N),order=new Float32Array(N).map(()=>Math.random()),active=new Set,fillDone=0;const CX=48,CY=28;
+function build(){asp=innerWidth/innerHeight;rect={x:0,y:-.05,w:asp*.93,h:.78};const tall=asp<.8,crop=cover(sea,rect,tall?.82:.5,.4);pos=paint(sea,{n:N,rect,crop,ragged:.02});sw.set(0,pos);
+const shipCrop = cover(ship, rect, tall ? .78 : .86, .4);
+sw.set(1, paint(ship, { n: N, rect, crop: shipCrop, ragged: .02 }));
+// Convert a stroke's world position back to the uncropped ship artwork.
+shipUv = [
+  shipCrop.uw / rect.w,
+  -shipCrop.vh / rect.h,
+  shipCrop.u0 + shipCrop.uw * (.5 - rect.x / rect.w),
+  shipCrop.v0 + shipCrop.vh * (.5 + rect.y / rect.h),
+];
+chalk.set(0,sketch(sea,{n:M,rect,crop,color:hex('#a5432a')}));chalk.set(1,sketch(sea,{n:M,rect,crop,color:hex('#f0cfae')}));
+cells=Array.from({length:CX*CY},()=>[]);for(let i=0;i<N;i++)cells[cell(pos[i*8],pos[i*8+1])].push(i)}
+const cxy=(x,y)=>[clamp(Math.floor(((x-rect.x)/rect.w+.5)*CX),0,CX-1),clamp(Math.floor(((y-rect.y)/rect.h+.5)*CY),0,CY-1)],cell=(x,y)=>{const[a,b]=cxy(x,y);return b*CX+a};
+const start=(i,wait=0)=>{if(on[i])return;on[i]=1;const l=layer(i);grow[i]=-(wait+l*.55+Math.random()*.5);active.add(i)};
+function brush(x,y,r){const[a,b]=cxy(x-r,y-r),[c,d]=cxy(x+r,y+r);for(let j=b;j<=d;j++)for(let k=a;k<=c;k++)for(const i of cells[j*CX+k]){if(on[i])continue;const q=Math.hypot(pos[i*8]-x,pos[i*8+1]-y)/r;if(q<.75+order[i]*.3-layer(i)*.05)start(i)}}
+build();rebuild(build);const size=sizer(gl),ptr=pointer();let t0=null,lx=null,ly=null,ghost=0;sw.grow(grow);
+loop(canvas,(t,dt)=>{const a=size(),v=scrollY/innerHeight,now=performance.now();t0??=now;ptr.step(dt);if(v>9.4)return;const tx=ptr.tx*a,ty=ptr.ty;
+if(reduce.matches){if(!fillDone){grow.fill(1);on.fill(1);sw.grow(grow);fillDone=1}}else{
+const age=(now-t0)/1000;if(age<3.6){const p0=ghost,p1=Math.min(1,age/3.4);for(let p=p0;p<p1;p+=.006)brush(rect.x+(-.18+.56*p)*rect.w,rect.y+(.12-.22*p+.26*Math.sin(p*21))*rect.h,.085);ghost=p1}
+else if(v<1.6&&now-ptr.moved>2200){const q=age*.5;brush(rect.x+.46*rect.w*Math.sin(q*1.3),rect.y+.44*rect.h*Math.sin(q*2.1+1),.06)}
+if(ptr.tf&&now-ptr.moved<400&&v<2){lx??=tx;ly??=ty;const n=Math.ceil(Math.hypot(tx-lx,ty-ly)/.03)+1;for(let k=1;k<=n;k++)brush(lx+(tx-lx)*k/n,ly+(ty-ly)*k/n,.075);lx=tx;ly=ty}else lx=ly=null;
+const fill=smooth(.25,1.25,v);if(fill>fillDone){for(let i=0;i<N;i++)if(!on[i]&&(clamp((pos[i*8]/asp+.5))*.6+order[i]*.4)<fill*1.02)start(i);fillDone=fill}
+if(active.size){for(const i of active){grow[i]+=dt*3.4;if(grow[i]>=1){grow[i]=1;active.delete(i)}}sw.grow(grow)}}
+const px=ptr.x*a,py=ptr.y,eye=[px*.07,py*.05,2.2],nt=night();begin(gl,hex(nt?'#12282b':'#c9d8d2'));const prog=smooth(3.2,4.7,v),o={time:t,asp:a,lamp:[px*.9,py*.7+.2,.7],vp:mul(perspective(2*Math.atan(.5/2.2),a,.05,9),lookAt(eye,[eye[0]*.3,eye[1]*.3,0]))};
+if(prog<.5)chalk.draw({...o,a:nt?1:0,intro:Math.min(reduce.matches?1:clamp((now-t0)/1600),1-prog*2),gloss:0,flight:0});
+const waveStrength = reduce.matches ? 0 : smooth(.45, 1, prog);
+sw.draw({...o,a:0,b:1,prog,ptr:[px,py],force:ptr.f*.6,dark:nt?.6:0,gloss:.18,
+  shipUv, wavePhase: (v - 3.2) * 5.6, waveStrength,
+})})}
+</script></body></html>
