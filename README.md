@@ -20,7 +20,7 @@ Open [localhost:4178](http://localhost:4178/). Optimized artwork, fonts, and
 pinned animation libraries are included, so the site does not rely on a CDN.
 
 Open [Strokes C](http://localhost:4178/strokes-c/) to preview the interactive
-brushstrokes, scroll-driven ship waves, and translucent text cards.
+brushstrokes, the painted ship transition, and translucent text cards.
 
 ## Verify
 

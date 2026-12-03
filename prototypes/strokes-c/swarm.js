@@ -31,28 +31,11 @@ if(letter){const p=inside[Math.random()*inside.length|0],X=p%W,Y=p/W|0,dd=dist[p
 else{const a=Math.random(),b=Math.random(),e=Math.min(a,1-a,b,1-b)<.06;x=rect.x+(a-.5)*rect.w+(e?rnd(.05,-.05):0);y=rect.y+(.5-b)*rect.h+(e?rnd(.03,-.03):0);an=.28*Math.sin(a*5+b*3)+.16*Math.sin(b*13)+rnd(.14,-.14);cu=rnd(.3,-.3);len=[.1,.05,.02][l]*rnd(1.35,.6)*Math.min(1,rect.w);wid=[.021,.0075,.0022][l]*rnd(1.25,.7)*Math.min(1,rect.w);col=pick(field).map(v=>v+rnd(.03,-.03));z=l*.004+Math.random()*.0035}
 out.set([x,y,z,an,cu,len,wid,pack(col)],i);i+=8}});return out}
 const VS=`layout(location=0)in vec2 q;layout(location=1)in float grow;uniform highp sampler2D data;uniform int sa,sb,rows,total;uniform float prog,time,asp,intro,force,flight,holeAmt[2];uniform mat4 vp;uniform vec2 ptr;uniform vec4 hole[2];out vec2 vq;out vec3 col,wp,side,nrm;out float seed,dep;
-uniform vec4 shipUv;
-uniform float wavePhase, waveStrength;
 vec4 F(int id,int s,int k){return texelFetch(data,ivec2((id%1024)*2+k,id/1024+s*rows),0);}
 vec3 rgb(float p){return vec3(mod(p,256.),mod(floor(p/256.),256.),floor(p/65536.))/255.;}
 void main(){int id=gl_InstanceID;uint h=uint(id)*2654435761u;h^=h>>15;h*=2246822519u;h^=h>>13;float s=float(h&0xffffu)/65535.,s2=float(h>>16)/65535.;
 vec4 a0=F(id,sa,0),a1=F(id,sa,1),b0=F(id,sb,0),b1=F(id,sb,1);float k=clamp(prog*1.9-.9*(clamp(a0.x/asp+.5,0.,1.)*.5+s*.5),0.,1.),e=smoothstep(.12,.88,k),fly=sin(k*3.14159)*flight;
 vec3 p=mix(a0.xyz,b0.xyz,e);vec2 dbl=mix(vec2(cos(2.*a0.w),sin(2.*a0.w)),vec2(cos(2.*b0.w),sin(2.*b0.w)),e)+1e-4;float a=atan(dbl.y,dbl.x)*.5;vec3 sz=mix(a1.xyz,b1.xyz,e);col=mix(rgb(a1.w),rgb(b1.w),e);
-if (waveStrength > .001) {
-  vec2 uv = b0.xy * shipUv.xy + shipUv.zw;
-  // The water starts lower beneath the hull in the original ship image.
-  float hull = smoothstep(.46, .55, uv.x) * (1. - smoothstep(.75, .82, uv.x));
-  float waterline = .685 + .065 * hull;
-  float water = smoothstep(waterline, waterline + .105, uv.y);
-  if (water > 0.) {
-    float swell = dot(uv, vec2(24., -10.)) - wavePhase;
-    float ripple = dot(uv, vec2(43., 16.)) - wavePhase * 1.4;
-    float lift = water * waveStrength * e;
-    p.xy += lift * vec2(.012 * cos(swell) + .006 * cos(ripple),
-                        .018 * sin(swell) + .006 * sin(ripple));
-    a += lift * (.13 * cos(swell) + .06 * cos(ripple));
-  }
-}
 float w=s*6.283+time*.35;p.xy+=fly*vec2(cos(w+p.y*3.),sin(w*1.3+p.x*3.))*(.05+.3*s2);p.z+=fly*(.04+.65*s2*s2);float tu=fly*(s*5.-2.5);
 float ik=clamp(intro*2.-(float(id)/float(total)*.55+s*.45),0.,1.);ik=1.-pow(1.-ik,3.);sz.yz*=smoothstep(0.,.35,ik);p+=(1.-ik)*vec3((s-.5)*.9,-.25-.4*s2,.5*s2);
 float f=exp(-dot(p.xy-ptr,p.xy-ptr)*42.)*force;p.z+=f*(.02+.1*s2);a+=f*(s-.5)*2.2;tu+=f*.9*(s-.4);
@@ -71,9 +54,6 @@ this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);const v=[];for(let 
 set(s,data){const gl=this.gl,full=new Float32Array(2048*this.rows*4);full.set(data);gl.bindTexture(gl.TEXTURE_2D,this.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,this.rows*s,2048,this.rows,gl.RGBA,gl.FLOAT,full)}
 grow(data){const gl=this.gl;gl.bindVertexArray(this.vao);if(!this.gb){this.gb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.gb);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1)}else{gl.bindBuffer(gl.ARRAY_BUFFER,this.gb);gl.bufferSubData(gl.ARRAY_BUFFER,0,data)}}
 draw(o){const gl=this.gl,u=this.P.u,f=(k,v)=>gl.uniform1f(u(k),v);gl.useProgram(this.P.p);gl.bindVertexArray(this.vao);if(!this.gb)gl.vertexAttrib1f(1,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.t);gl.uniform1i(u('data'),0);gl.uniform1i(u('sa'),o.a||0);gl.uniform1i(u('sb'),o.b??o.a??0);gl.uniform1i(u('rows'),this.rows);gl.uniform1i(u('total'),this.n);f('prog',o.prog||0);f('time',o.time||0);f('asp',o.asp);f('intro',o.intro??1);f('force',o.force||0);f('flight',o.flight??1);f('dark',o.dark||0);f('fog',o.fog||0);f('gloss',o.gloss??.16);
-f('waveStrength', o.waveStrength ?? 0);
-f('wavePhase', o.wavePhase ?? 0);
-if (o.shipUv) gl.uniform4fv(u('shipUv'), o.shipUv);
 const hs=[...(o.holes||[]),[[0,0,0,0],0],[[0,0,0,0],0]].slice(0,2);gl.uniform4fv(u('hole[0]'),hs.flatMap(h=>h[0]));gl.uniform1fv(u('holeAmt[0]'),hs.map(h=>h[1]));gl.uniform2f(u('ptr'),...(o.ptr||[9,9]));gl.uniform3f(u('lamp'),...o.lamp);gl.uniform3f(u('fogc'),...(o.fogc||[0,0,0]));gl.uniformMatrix4fv(u('vp'),false,o.vp);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,14,this.n)}}
 // Lowers resolution, never content, when frames run long.
 export function sizer(gl){let d=1.75,slow=0,seen=0,last=0;return()=>{const now=performance.now(),ms=now-last;last=now;if(ms<120&&seen++>40){slow=slow*.95+ms*.05;if(slow>24&&d>1){d=Math.max(1,d-.25);slow=0;seen=0}}return fit(gl,d)}}

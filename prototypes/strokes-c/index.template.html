@@ -44,7 +44,7 @@
 <section class="stop end"><div class="art-card"><p>Your story,<br>in a new form.</p></div></section>
 <section class="services" id="services"><h2>From a thought<br>to a living website.</h2><ul><li><h3>Website design</h3><p>Page structure, visual identity, and the details that help customers find their way.</p></li><li><h3>Web development</h3><p>A responsive, accessible build that carries the design across every screen.</p></li><li><h3>Launch &amp; support</h3><p>Final checks, a considered handover, and ongoing help agreed around what you need.</p></li></ul></section>{{enquiry}}</main>{{footer}}
 <script type="module">
-import{image,loop,perspective,lookAt,mul,smooth,clamp,night,reduce}from'./gl.js?5';import{Swarm,analyse,paint,sketch,cover,layersFor,hex,sizer,begin,pointer,rebuild}from'./swarm.js?8';
+import{image,loop,perspective,lookAt,mul,smooth,clamp,night,reduce}from'./gl.js?5';import{Swarm,analyse,paint,sketch,cover,layersFor,hex,sizer,begin,pointer,rebuild}from'./swarm.js?11';
 
 const fabric = document.querySelector('.hero-fabric img');
 let fabricFrame = null;
@@ -67,17 +67,10 @@ updateFabric();
 
 const canvas=document.querySelector('#art'),N=innerWidth<800?26000:50000,sw=new Swarm(canvas,N,{states:2});
 if(sw.gl){const gl=sw.gl,M=innerWidth<800?7000:14000,chalk=new Swarm(canvas,M,{gl,states:2}),[sea,ship]=(await Promise.all(['sea','voyage'].map(n=>image(`/assets/${n}-1600.webp`)))).map(i=>analyse(i,600)),L=layersFor(N),layer=i=>i<L[0]?0:i<L[0]+L[1]?1:2;
-let asp=1,rect,pos,cells,shipUv,grow=new Float32Array(N).fill(-9),on=new Uint8Array(N),order=new Float32Array(N).map(()=>Math.random()),active=new Set,fillDone=0;const CX=48,CY=28;
+let asp=1,rect,pos,cells,grow=new Float32Array(N).fill(-9),on=new Uint8Array(N),order=new Float32Array(N).map(()=>Math.random()),active=new Set,fillDone=0;const CX=48,CY=28;
 function build(){asp=innerWidth/innerHeight;rect={x:0,y:-.05,w:asp*.93,h:.78};const tall=asp<.8,crop=cover(sea,rect,tall?.82:.5,.4);pos=paint(sea,{n:N,rect,crop,ragged:.02});sw.set(0,pos);
 const shipCrop = cover(ship, rect, tall ? .78 : .86, .4);
 sw.set(1, paint(ship, { n: N, rect, crop: shipCrop, ragged: .02 }));
-// Convert a stroke's world position back to the uncropped ship artwork.
-shipUv = [
-  shipCrop.uw / rect.w,
-  -shipCrop.vh / rect.h,
-  shipCrop.u0 + shipCrop.uw * (.5 - rect.x / rect.w),
-  shipCrop.v0 + shipCrop.vh * (.5 + rect.y / rect.h),
-];
 chalk.set(0,sketch(sea,{n:M,rect,crop,color:hex('#a5432a')}));chalk.set(1,sketch(sea,{n:M,rect,crop,color:hex('#f0cfae')}));
 cells=Array.from({length:CX*CY},()=>[]);for(let i=0;i<N;i++)cells[cell(pos[i*8],pos[i*8+1])].push(i)}
 const cxy=(x,y)=>[clamp(Math.floor(((x-rect.x)/rect.w+.5)*CX),0,CX-1),clamp(Math.floor(((y-rect.y)/rect.h+.5)*CY),0,CY-1)],cell=(x,y)=>{const[a,b]=cxy(x,y);return b*CX+a};
@@ -93,8 +86,5 @@ const fill=smooth(.25,1.25,v);if(fill>fillDone){for(let i=0;i<N;i++)if(!on[i]&&(
 if(active.size){for(const i of active){grow[i]+=dt*3.4;if(grow[i]>=1){grow[i]=1;active.delete(i)}}sw.grow(grow)}}
 const px=ptr.x*a,py=ptr.y,eye=[px*.07,py*.05,2.2],nt=night();begin(gl,hex(nt?'#12282b':'#c9d8d2'));const prog=smooth(3.2,4.7,v),o={time:t,asp:a,lamp:[px*.9,py*.7+.2,.7],vp:mul(perspective(2*Math.atan(.5/2.2),a,.05,9),lookAt(eye,[eye[0]*.3,eye[1]*.3,0]))};
 if(prog<.5)chalk.draw({...o,a:nt?1:0,intro:Math.min(reduce.matches?1:clamp((now-t0)/1600),1-prog*2),gloss:0,flight:0});
-const waveStrength = reduce.matches ? 0 : smooth(.45, 1, prog);
-sw.draw({...o,a:0,b:1,prog,ptr:[px,py],force:ptr.f*.6,dark:nt?.6:0,gloss:.18,
-  shipUv, wavePhase: (v - 3.2) * 5.6, waveStrength,
-})})}
+sw.draw({...o,a:0,b:1,prog,ptr:[px,py],force:ptr.f*.6,dark:nt?.6:0,gloss:.18})})}
 </script></body></html>
