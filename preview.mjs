@@ -13,13 +13,14 @@ http.createServer(async(req,res)=>{
     }
     let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     const strokesPage = name === '/strokes-c/';
-    if (strokesPage || name === '/strokes-c/gl.js' || name === '/strokes-c/swarm.js') {
+    const strokesAsset = ['/strokes-c/gl.js', '/strokes-c/swarm.js', '/strokes-c/ship-favorite.webp'].includes(name);
+    if (strokesPage || strokesAsset) {
       const body = strokesPage
         ? await renderStrokesPreview(root)
         : await fs.readFile(new URL(`./prototypes/strokes-c/${path.basename(name)}`, import.meta.url));
       res.writeHead(200, {
         ...securityHeaders(strokesPage ? body : ''),
-        'Content-Type': strokesPage ? types['.html'] : types['.js'],
+        'Content-Type': types[strokesPage ? '.html' : path.extname(name)],
         'Cache-Control': 'no-store',
       });
       res.end(req.method === 'HEAD' ? undefined : body);
