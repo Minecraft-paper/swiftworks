@@ -4,6 +4,7 @@ export const site = {
   title: 'Custom Website Design & Development | SwiftWorks',
   description: 'SwiftWorks designs and builds custom websites for small businesses, founders and independent brands, from the first idea through development, launch and support.',
   email: 'goodworksbyswiftworks@gmail.com',
+  googleSiteVerification: '1xOIW1K0aNuEI6aSJDQOXFBJF4FYDz6hE9QNzqlTGxc',
   sameAs: [
     'https://www.instagram.com/goodworksbyswiftworks',
     'https://www.facebook.com/profile.php?id=61596966401387',
@@ -53,6 +54,7 @@ export function seoTags(title, description, page = '') {
   return `<title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="robots" content="${notFound ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
+${page === '' ? `<meta name="google-site-verification" content="${escapeHtml(site.googleSiteVerification)}">` : ''}
 ${notFound ? '' : `<link rel="canonical" href="${escapeHtml(canonical)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SwiftWorks">

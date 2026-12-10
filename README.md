@@ -86,8 +86,9 @@ homepage Organization, WebSite, WebPage and Service structured data. The
 sitemap lists the 10 canonical pages; the error page is marked `noindex`.
 Homepage links use `/`, and the Worker permanently redirects `/index.html`
 to `/` while preserving query parameters. No analytics or tracking tags are
-added. Search Console ownership verification and indexing monitoring are
-not configured by this repository.
+added. The homepage publishes Google's ownership-verification tag for the
+SwiftWorks account; keep it in place after verification. Sitemap submission
+and performance reports are managed in Google Search Console.
 
 ## Deployment
 
