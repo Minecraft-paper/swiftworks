@@ -28,6 +28,7 @@ brushstrokes, the painted ship transition, and translucent text cards.
 node package-pages.mjs
 npm run verify
 npm run verify:security
+npm run verify:seo
 npm audit --omit=dev
 ```
 
@@ -46,6 +47,7 @@ is included in the public deployment.
 - `verify-production.mjs`: compares the live site against the local build.
 - `site-manifest.mjs`: explicit public file allowlist used by the build and packager.
 - `site-security.mjs`: CSP hashes and shared security headers.
+- `seo.mjs`: page descriptions, social metadata and homepage structured data.
 - `policies.mjs`: factual policy content and pending business-identity disclosures.
 
 Generated output, deployment records, local screenshots, original artwork
@@ -76,6 +78,16 @@ routes, draft encoding, the deployment allowlist and credential patterns in
 available Git history. It also compares bundled GSAP and Lenis distribution
 files against installed dependencies; synchronize `src/vendor/` when updating
 those packages. Pattern scans are not a guarantee that every secret is absent.
+
+## Search visibility
+
+`seo.mjs` defines unique descriptions, complete sharing metadata and the
+homepage Organization, WebSite, WebPage and Service structured data. The
+sitemap lists the 10 canonical pages; the error page is marked `noindex`.
+Homepage links use `/`, and the Worker permanently redirects `/index.html`
+to `/` while preserving query parameters. No analytics or tracking tags are
+added. Search Console ownership verification and indexing monitoring are
+not configured by this repository.
 
 ## Deployment
 

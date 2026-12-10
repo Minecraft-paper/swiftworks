@@ -25,7 +25,7 @@ for (const [vendored, installed] of [
 
 let inlineHashes = 0;
 for (const file of publicFiles) {
-  const response = await worker.fetch(new Request('https://swiftworks.pages.dev/' + file));
+  const response = await worker.fetch(new Request('https://swiftworks.pages.dev/' + (file === 'index.html' ? '' : file)));
   assert.equal(response.status, 200, file);
   const headers = response.headers;
   const csp = headers.get('Content-Security-Policy');
@@ -54,7 +54,7 @@ for (const file of publicFiles) {
 }
 
 const privatePaths = ['.env', '.env.local', '.git/config', 'AGENTS.md', 'DESIGN.md', 'package.json', 'package-lock.json', 'README.md', 'SECURITY.md', 'policies.mjs', 'site-manifest.mjs', 'site-security.mjs', 'verify-security.mjs', 'build/_worker.js', 'deployment-result.json', 'src/main.js', 'main.js.map', 'qa-full/', 'qa-ascii/', 'strokes-c/', 'prototypes/strokes-c/index.template.html'];
-for (const file of privatePaths) assert.equal((await worker.fetch(new Request('https://swiftworks.pages.dev/' + file))).status, 404, file);
+for (const file of privatePaths) assert.equal((await worker.fetch(new Request('https://swiftworks.pages.dev/' + (file === 'index.html' ? '' : file)))).status, 404, file);
 for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
   const response = await worker.fetch(new Request('https://swiftworks.pages.dev/', { method }));
   assert.equal(response.status, 405, method);
@@ -66,7 +66,7 @@ assert.equal(malformed.status, 400);
 assert.ok(!(await malformed.text()).includes('Error:'));
 await Promise.all(Array.from({length:20},async(_,index)=>{
   const file=publicFiles[index%publicFiles.length];
-  const response=await worker.fetch(new Request('https://swiftworks.pages.dev/'+file));
+  const response=await worker.fetch(new Request('https://swiftworks.pages.dev/'+(file==='index.html'?'':file)));
   assert.equal(response.status,200);
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),await fs.readFile('dist/'+file));
 }));

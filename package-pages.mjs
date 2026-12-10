@@ -16,7 +16,9 @@ const security=${JSON.stringify(securityHeaders())};
 export default {
  async fetch(request){
   if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{...security,'Allow':'GET, HEAD','Content-Type':'text/plain; charset=utf-8'}});
-  let pathname;try{pathname=decodeURIComponent(new URL(request.url).pathname);}catch{return new Response('Invalid URL',{status:400,headers:security});}
+  const url=new URL(request.url);
+  let pathname;try{pathname=decodeURIComponent(url.pathname);}catch{return new Response('Invalid URL',{status:400,headers:security});}
+  if(pathname==='/index.html')return new Response(null,{status:308,headers:{...security,'Location':'/'+url.search}});
   if(pathname==='/')pathname='/index.html';
   if(['/terms','/privacy','/cookies','/project-policy','/refunds','/accessibility','/security','/policies','/credits'].includes(pathname))pathname+='.html';
   const found=Object.hasOwn(files,pathname);
