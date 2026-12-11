@@ -9,8 +9,9 @@ export function initMotion(gsap,ScrollTrigger,Lenis){
    .to('.scene-silk',{xPercent:-18,yPercent:42,scale:1.08,duration:.75},0)
    .to('.scene-shade',{opacity:0,duration:.22},.32)
    .fromTo('.scene-conclusion',{autoAlpha:0,clipPath:'inset(0% 100% 0% 0%)'},{autoAlpha:1,clipPath:'inset(0% 0% 0% 0%)',duration:.48},.52);
-  // 3D: the three stages open like the wings of a hinged altarpiece as the section arrives.
-  gsap.timeline({scrollTrigger:{trigger:'.triptych',start:'top 90%',end:'center 55%',scrub:true}}).fromTo('.panel:first-child',{rotateY:mobile?50:72},{rotateY:0,ease:'none'},0).fromTo('.panel:last-child',{rotateY:mobile?-50:-72},{rotateY:0,ease:'none'},0).fromTo('.panel:nth-child(2)',{z:-120},{z:0,ease:'none'},0);
+  // 3D: each canvas stack swings in on its hinge while its earlier layers fan out behind it.
+  document.querySelectorAll('.stage-art').forEach((art,index)=>{const left=!mobile&&index===1;gsap.timeline({scrollTrigger:{trigger:art,start:'top 95%',end:'center 55%',scrub:true}}).fromTo(art.querySelector('.hinge'),{rotateY:left?64:-64,z:-160,transformOrigin:left?'100% 50%':'0% 50%'},{rotateY:0,z:0,ease:'none'},0).fromTo(art.querySelector('.stack'),{'--spread':0},{'--spread':1,ease:'none'},.15)});
+  gsap.fromTo('.course-line',{clipPath:'inset(0% 0% 100% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:'.course',start:'top 75%',end:'bottom 70%',scrub:true}});
   return()=>root.classList.remove('motion-enabled');
  });
  const normalize=path=>path.replace(/\/index\.html$/,'/');

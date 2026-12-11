@@ -43,3 +43,7 @@ if(form){
  });
  addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
 }
+// Plot the course: each leg drops straight into its waypoint (clear of the label), then runs down that step's margin.
+const course=document.querySelector('.course');if(course){const path=course.querySelector('path'),plot=()=>{const box=course.getBoundingClientRect(),points=[[box.width/2,0]];for(const step of course.querySelectorAll('article')){const fix=step.querySelector('.fix').getBoundingClientRect(),x=fix.left+fix.width/2-box.left;const y=fix.top+fix.height/2-box.top;points.push([x,y-40],[x,y],[x,step.getBoundingClientRect().bottom-box.top+28])}path.setAttribute('d','M'+points.map(point=>point.map(Math.round).join(' ')).join('L'))};new ResizeObserver(plot).observe(course);document.fonts.ready.then(plot)}
+// Each canvas stack tilts toward the pointer, so the earlier layers show between the canvases.
+if(!reduce.matches&&matchMedia('(hover:hover)').matches)for(const art of document.querySelectorAll('.stage-art')){const stack=art.querySelector('.stack');art.addEventListener('pointermove',event=>{const r=art.getBoundingClientRect();stack.classList.add('is-tilting');stack.style.setProperty('--tx',((event.clientY-r.top)/r.height-.5)*-16+'deg');stack.style.setProperty('--ty',((event.clientX-r.left)/r.width-.5)*22+'deg')});art.addEventListener('pointerleave',()=>{stack.classList.remove('is-tilting');stack.style.removeProperty('--tx');stack.style.removeProperty('--ty')})}
