@@ -5,10 +5,12 @@ export function initMotion(gsap,ScrollTrigger,Lenis){
  const media=gsap.matchMedia();media.add({desktop:'(min-width:801px)',mobile:'(max-width:800px)'},context=>{
   const mobile=context.conditions.mobile,stage=document.querySelector('.scene-stage');root.classList.add('motion-enabled');
   const film=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{id:'sea-to-story',trigger:stage,start:()=>`top ${header.offsetHeight}`,end:()=>`+=${Math.round(innerHeight*(mobile?.55:1.2))}`,pin:stage,pinSpacing:true,scrub:true,invalidateOnRefresh:true,anticipatePin:1}});
-  film.to('.scene-world',{scale:mobile?1.1:1.2,xPercent:mobile?-1:-3,transformOrigin:'68% 50%',duration:.8},0)
+  film.to('.scene-world,.scene-cartoon',{scale:mobile?1.1:1.2,xPercent:mobile?-1:-3,transformOrigin:'68% 50%',duration:.8},0)
    .to('.scene-silk',{xPercent:-18,yPercent:42,scale:1.08,duration:.75},0)
    .to('.scene-shade',{opacity:0,duration:.22},.32)
    .fromTo('.scene-conclusion',{autoAlpha:0,clipPath:'inset(0% 100% 0% 0%)'},{autoAlpha:1,clipPath:'inset(0% 0% 0% 0%)',duration:.48},.52);
+  // 3D: the three stages open like the wings of a hinged altarpiece as the section arrives.
+  gsap.timeline({scrollTrigger:{trigger:'.triptych',start:'top 90%',end:'center 55%',scrub:true}}).fromTo('.panel:first-child',{rotateY:mobile?50:72},{rotateY:0,ease:'none'},0).fromTo('.panel:last-child',{rotateY:mobile?-50:-72},{rotateY:0,ease:'none'},0).fromTo('.panel:nth-child(2)',{z:-120},{z:0,ease:'none'},0);
   return()=>root.classList.remove('motion-enabled');
  });
  const normalize=path=>path.replace(/\/index\.html$/,'/');
