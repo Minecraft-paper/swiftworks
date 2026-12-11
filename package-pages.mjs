@@ -14,7 +14,8 @@ const handler=`
 const decoded=new Map();
 const security=${JSON.stringify(securityHeaders())};
 export default {
- async fetch(request){
+ async fetch(request,env,ctx){
+  if(new URL(request.url).pathname==='/api/enquiry')return handleEnquiry(request,env,ctx,security);
   if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{...security,'Allow':'GET, HEAD','Content-Type':'text/plain; charset=utf-8'}});
   const url=new URL(request.url);
   let pathname;try{pathname=decodeURIComponent(url.pathname);}catch{return new Response('Invalid URL',{status:400,headers:security});}
@@ -41,7 +42,9 @@ export default {
  }
 };
 `;
-const source=`// SwiftWorks Cloudflare Pages Advanced Mode. Generated from dist by package-pages.mjs.\nconst files=${JSON.stringify(map)};\n${handler}`;
+const shared=(await fs.readFile('src/enquiry.js','utf8')).replaceAll('export ','');
+const enquiry=(await fs.readFile('server/enquiry.mjs','utf8')).replace(/^import[^\n]+\n/gm,'').replaceAll('export ','');
+const source=`// SwiftWorks Cloudflare Pages Advanced Mode. Generated from dist by package-pages.mjs.\n${shared}\n${enquiry}\nconst files=${JSON.stringify(map)};\n${handler}`;
 await fs.mkdir('build',{recursive:true});
 await fs.writeFile('build/_worker.js',source);
 await fs.writeFile('build/files.json',JSON.stringify(files,null,2));

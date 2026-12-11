@@ -29,6 +29,7 @@ node package-pages.mjs
 npm run verify
 npm run verify:security
 npm run verify:seo
+npm run verify:enquiry
 npm audit --omit=dev
 ```
 
@@ -55,13 +56,24 @@ masters, and environment files are excluded from Git.
 
 ## Enquiries
 
-The form validates the project details and opens a draft in the visitor's email
-app. The visitor reviews and sends it there. No email-delivery endpoint is
-connected, and the website does not claim that a message has been delivered.
+The form sends name, email and project brief to the same-origin Pages Worker.
+The Worker verifies the Turnstile token, hostname and action, validates bounded
+input, checks a honeypot and uses D1 to limit requests and reject token replay.
+It stores enquiries privately before FormSubmit forwards them to the studio's
+Gmail inbox. The browser shows success only after the delivery service confirms
+acceptance. Errors preserve the visitor's text. There is no public database-read
+route. Uncertain deliveries remain in D1 for manual review, so retries cannot
+accidentally send the same enquiry twice.
+
+Pages secrets: TURNSTILE_SECRET, ENQUIRY_SALT and FORM_ENDPOINT. The ENQUIRIES
+binding uses the private D1 database initialized with server/enquiries.sql.
+Keep secrets and enquiries out of Git and public assets. Routine cleanup removes
+database copies older than 90 days during subsequent submissions.
 
 ## Security and policies
 
-The site blocks arbitrary inline scripts, remote scripts, framing and native
+The site blocks arbitrary inline scripts, remote scripts other than the
+Cloudflare Turnstile API, framing and native
 form submissions. Its prepaint theme script is authorized by a content hash.
 Inline style attributes remain permitted for GSAP animation; inline style
 elements need a matching hash. HTTPS, resource isolation and other response
@@ -69,12 +81,12 @@ headers are set by the Pages Worker, including on errors.
 
 Read the [policy index](https://swiftworks.pages.dev/policies.html) and
 [security reporting policy](SECURITY.md). There are no optional tracking tags
-or embeds, and no enquiry-delivery endpoint. The cookie page lets visitors
+or social embeds. Turnstile provides essential form protection. The cookie page lets visitors
 clear the saved appearance preference. Country, legal operator, address,
 registration and jurisdiction-specific terms still require owner confirmation.
 
 `verify:security` needs `npm ci` first. It checks headers, CSP hashes, private
-routes, draft encoding, the deployment allowlist and credential patterns in
+routes, enquiry validation, the deployment allowlist and credential patterns in
 available Git history. It also compares bundled GSAP and Lenis distribution
 files against installed dependencies; synchronize `src/vendor/` when updating
 those packages. Pattern scans are not a guarantee that every secret is absent.

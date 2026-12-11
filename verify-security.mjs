@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { publicFiles, assertPublicFiles } from './site-manifest.mjs';
 import { securityHeaders } from './site-security.mjs';
-import { validateProjectBrief, buildProjectDraft } from './src/enquiry.js';
+import { validateProjectBrief } from './src/enquiry.js';
 
 const worker = (await import('./build/_worker.js?' + Date.now())).default;
 assertPublicFiles(JSON.parse(await fs.readFile('public-files.json', 'utf8')));
@@ -31,7 +31,8 @@ for (const file of publicFiles) {
   const csp = headers.get('Content-Security-Policy');
   const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src '));
   assert.ok(!scriptPolicy.includes('unsafe-inline') && !scriptPolicy.includes('unsafe-eval'));
-  for (const expected of ["default-src 'none'", "script-src-attr 'none'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "frame-src 'none'", "form-action 'none'"]) assert.ok(csp.includes(expected), file + expected);
+  for (const expected of ["default-src 'none'", "script-src-attr 'none'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(csp.includes(expected), file + expected);
+  assert.ok(csp.includes(file === 'index.html' ? 'frame-src https://challenges.cloudflare.com' : "frame-src 'none'"));
   assert.equal(headers.get('X-Frame-Options'), 'DENY');
   assert.equal(headers.get('Referrer-Policy'), 'no-referrer');
   assert.equal(headers.get('Strict-Transport-Security'), 'max-age=31536000');
@@ -76,19 +77,8 @@ assert.deepEqual(validateProjectBrief(valid), {});
 for (const [field, value] of [['name', ''], ['name', 'x'.repeat(101)], ['name', 'A\r\nBcc: attacker@example.com'], ['email', ''], ['email', 'bad address'], ['email', 'x'.repeat(255)], ['email', 'hello@example.com\nBcc:attacker@example.com'], ['brief', ' '], ['brief', 'x'.repeat(5001)], ['brief', 'hello\u0000world'], ['brief', '\uD800']]) {
   const input = { ...valid, [field]: value };
   assert.ok(validateProjectBrief(input)[field], field);
-  assert.throws(() => buildProjectDraft(input));
-}
-const attackText = '<img src=x onerror=alert(1)> &bcc=attacker@example.com\nSubject: injected';
-const draft = new URL(buildProjectDraft({ ...valid, name: 'Studio 👋', brief: attackText }));
-assert.equal(draft.protocol, 'mailto:');
-assert.equal(draft.pathname, 'goodworksbyswiftworks@gmail.com');
-assert.equal(draft.searchParams.get('cc'), null);
-assert.equal(draft.searchParams.get('subject'), 'SwiftWorks project brief');
-assert.equal(draft.searchParams.get('bcc'), null);
-assert.deepEqual([...draft.searchParams.keys()], ['subject', 'body']);
-assert.ok(draft.searchParams.get('body').endsWith(attackText));
-assert.ok(!buildProjectDraft({ ...valid, brief: attackText }).includes('<img'));
 
+}
 const securityText = await fs.readFile('dist/.well-known/security.txt', 'utf8');
 assert.match(securityText, /^Contact: mailto:goodworksbyswiftworks@gmail.com/m);
 const expires = new Date(securityText.match(/^Expires: (.+)$/m)[1]);
@@ -120,5 +110,5 @@ if (top.status === 0 && path.resolve(top.stdout.trim()) === process.cwd()) {
 }
 // Pattern checks are a safeguard, not proof that every possible secret is absent.
 await fs.mkdir('verification', { recursive: true });
-await fs.writeFile('verification/security-checks.json', JSON.stringify({ publicFiles: publicFiles.length, privateRoutes: privatePaths.length, inlineHashes, headers: 'passed', manifest: 'passed', draftValidation: 'passed', history }, null, 2));
-console.log(`PASS: security headers, ${privatePaths.length} private routes, CSP hashes, manifest, email encoding, policies and ${history.commits} history commits.`);
+await fs.writeFile('verification/security-checks.json', JSON.stringify({ publicFiles: publicFiles.length, privateRoutes: privatePaths.length, inlineHashes, headers: 'passed', manifest: 'passed', enquiryValidation: 'passed', history }, null, 2));
+console.log(`PASS: security headers, ${privatePaths.length} private routes, CSP hashes, manifest, enquiry validation, policies and ${history.commits} history commits.`);

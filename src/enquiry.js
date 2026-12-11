@@ -10,7 +10,7 @@ export function validateProjectBrief(data) {
   if (!name || name.length > 100 || singleLine.test(name) || loneSurrogate.test(name)) {
     errors.name = 'Enter your name on one line, using no more than 100 characters.';
   }
-  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email) ||
+  if (!email || email.length > 254 || !/^[^\s@<>()\[\]\\,;:"]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$/.test(email) ||
       singleLine.test(email) || loneSurrogate.test(email)) {
     errors.email = 'Enter a valid email address.';
   }
@@ -18,11 +18,4 @@ export function validateProjectBrief(data) {
     errors.brief = 'Describe your project using no more than 5,000 characters.';
   }
   return errors;
-}
-
-export function buildProjectDraft(data) {
-  if (Object.keys(validateProjectBrief(data)).length) throw new TypeError('Invalid project brief.');
-  const body = `Name: ${data.name.trim()}\nEmail: ${data.email.trim()}\n\nProject brief:\n${data.brief.trim()}`;
-  return 'mailto:goodworksbyswiftworks@gmail.com?subject=' +
-    encodeURIComponent('SwiftWorks project brief') + '&body=' + encodeURIComponent(body);
 }

@@ -7,9 +7,12 @@ Do not put credentials or personal data in a public issue. Do not perform
 disruptive tests, access another person's data, or test third-party services.
 This policy does not authorize access to systems or promise a bounty.
 
-The deployed site serves an explicit allowlist of static files. It has no
-account system, database, payment API, uploads, or server-side enquiry endpoint.
-The enquiry helper opens a draft in the visitor's email application.
+The site serves an explicit asset allowlist and a same-origin POST /api/enquiry
+endpoint. The endpoint verifies Turnstile server-side, checks its hostname and
+action, rejects token replay, bounds and validates input, and uses D1 counters
+to limit abuse. Enquiries are stored privately before FormSubmit forwards them
+to the studio. There is no public database-read route, account system, payment
+API or upload endpoint.
 
 Run the security regression checks after changing response headers, deployment
 files, form handling, browser storage, or dependencies:
@@ -20,6 +23,7 @@ npm run build
 node package-pages.mjs
 npm run verify
 npm run verify:security
+npm run verify:enquiry
 npm audit --omit=dev
 ```
 

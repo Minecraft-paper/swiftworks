@@ -21,17 +21,17 @@ export const policies = {
     title: 'Privacy notice',
     body: `${identityNote}<h2>Contact and scope</h2>
       <p>This notice covers swiftworks.pages.dev. For privacy questions or a request about information you have sent to the studio, contact ${contact}.</p>
-      <h2>The enquiry form stays in your browser</h2>
-      <p>The form asks for your name, email address and project brief. Typing does not transmit those fields to SwiftWorks, save them in the site’s browser storage, or create a server record. Your browser may independently autofill or restore fields.</p>
-      <p>“Create email draft” passes the details to your chosen email application. The draft is addressed to goodworksbyswiftworks@gmail.com. Review the recipient and text before sending. SwiftWorks receives the message only if you send it; the site cannot confirm delivery. You can email the public contact address directly instead.</p>
+      <h2>The enquiry form</h2>
+      <p>The form asks for your name, email address and project brief. Typing does not send those fields or save them in the site’s browser storage. Selecting “Send enquiry” sends them to SwiftWorks’ server for validation, private storage and delivery to goodworksbyswiftworks@gmail.com. Your browser may independently autofill or restore fields.</p>
+      <p>Cloudflare Turnstile processes browser and connection signals to check for bots. The server verifies its token, checks a hidden bot-trap field, limits repeated requests and records used verification tokens to prevent replay. Rate-limit records use keyed hashes of IP and email addresses. These checks are for security, not advertising.</p>
       <p>Keep your brief to what is needed to discuss the project. Do not include passwords, payment-card details, identity documents, health information or other sensitive personal information.</p>
-      <h2>When you send an email</h2>
+      <h2>How we use your enquiry</h2>
       <p>The studio uses the message and contact details to answer your enquiry, discuss or perform a project you request, keep necessary business records and handle complaints or legal obligations. Sending an enquiry does not subscribe you to marketing. There is no automated profiling or decision-making on this website.</p>
       <h2>Hosting, email and other providers</h2>
-      <p>Cloudflare delivers and protects this site. It may process IP addresses, request URLs, browser information and security events. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>. Email passes through your email provider and Google Gmail for the studio’s listed inbox; see <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. These providers may process data in countries other than your own.</p>
+      <p>Cloudflare hosts the site, stores enquiries in a private D1 database and provides Turnstile spam protection. It may process IP addresses, request URLs, browser information and security events. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>. FormSubmit processes your submitted name, email and project brief to deliver the enquiry to the studio’s Gmail inbox; see <a href="https://formsubmit.co/">FormSubmit</a> and <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. These providers may process data in countries other than your own. The site does not send your project brief to Turnstile.</p>
       <p>The application has no analytics, advertising tags, embedded social players, user accounts or payment collection. Fonts, illustrations and animation libraries are served from this site. See <a href="cookies.html">Cookies & preferences</a> for local theme storage.</p>
       <h2>How long information is kept</h2>
-      <p>The site has no enquiry database. Email correspondence is retained only as needed to respond, manage an agreed project, meet applicable record-keeping duties or resolve a dispute. The purpose, whether a project continues, and applicable legal requirements determine retention. A project agreement must identify any additional retention or processing requirements. The website does not automatically delete messages from email accounts or control a provider’s security-log retention.</p>
+      <p>Private database copies enter routine deletion after 90 days; cleanup runs when the form processes submissions. Security counters expire after 10 minutes, one hour or one day, depending on the limit; used-token records expire after 10 minutes and are removed during cleanup. Email correspondence is retained only as needed to respond, manage an agreed project, meet applicable record-keeping duties or resolve a dispute. The website does not automatically delete messages from email accounts or control a provider’s security-log or backup retention. You can request earlier deletion through the contact address below.</p>
       <h2>Your choices and requests</h2>
       <p>You can ask what personal information the studio holds, request correction or deletion, and raise an objection or restriction request where applicable. Email ${contact} with enough context to locate your correspondence. Do not send an identity document with your initial request. Any identity check should be proportionate; legal record-keeping may limit deletion, in which case the reason should be explained.</p>
       <p>The rights, lawful bases, transfer requirements and complaint authority that apply depend on the relevant jurisdiction. These details remain subject to confirmation of the studio’s operator and country. No statutory right is excluded by this notice.</p>`,
@@ -46,7 +46,7 @@ export const policies = {
       <button class="policy-action" type="button" data-clear-preference disabled>Clear saved theme</button>
       <p role="status" aria-live="polite" data-preference-status></p>
       <noscript><p>Use your browser’s site-data settings to remove the saved theme.</p></noscript>
-      <h2>Hosting protection</h2>
+      <h2>Hosting protection</h2><p>The enquiry form loads Cloudflare Turnstile when it approaches the screen. Turnstile checks browser signals to prevent automated abuse. No advertising or analytics tags are loaded as part of this check.</p>
       <p>Cloudflare may set essential security cookies when its protection features apply. Their use and duration depend on the feature, rather than the theme setting above. See <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/">Cloudflare’s cookie information</a> for details. Browser settings can block or remove cookies, although a security challenge may then be unable to complete.</p>
       <h2>Optional tracking</h2>
       <p>There are currently no optional tracking categories to accept or reject, so no tracking-consent banner is displayed. Adding analytics, advertising or embeds requires a new privacy and consent review before they load.</p>`,
@@ -54,7 +54,7 @@ export const policies = {
   'terms.html': {
     title: 'Terms of use',
     body: `${identityNote}<h2>Using the website</h2>
-      <p>This site introduces SwiftWorks’ website design and development services. Browsing it or creating an enquiry draft does not place an order, take payment, or create a project contract. A written proposal must identify the contracting party before work or payment begins.</p>
+      <p>This site introduces SwiftWorks’ website design and development services. Browsing it or sending an enquiry does not place an order, take payment, or create a project contract. A written proposal must identify the contracting party before work or payment begins.</p>
       <h2>Agreeing a project</h2>
       <p>The proposal must set out the scope, deliverables, responsibilities, price and currency, applicable taxes, payment milestones, schedule, review points and cancellation arrangements. Any third-party costs must be identified before you approve them. No price, tax-registration status, fixed delivery date or performance guarantee is advertised by this website.</p>
       <h2>Content and intellectual property</h2>
@@ -85,13 +85,13 @@ export const policies = {
     title: 'Accessibility',
     body: `<h2>Our approach</h2><p>The site is designed with WCAG 2.2 Level AA as a review guide. This is not an independent certification or a claim of complete conformance.</p>
       <h2>Features you can use</h2><ul><li>Keyboard navigation, visible focus, a skip link, labelled form fields and inline errors.</li><li>Browser zoom and responsive layouts, with readable text in both palettes.</li><li>A reduced-motion version without pinned scenes or animated backgrounds, plus a pause control for the moving contact artwork.</li><li>Text alternatives for meaningful illustrations. Decorative Canvas artwork does not carry essential instructions.</li></ul>
-      <h2>Known limitations</h2><p>The enquiry helper requires JavaScript and a configured email application to create a draft. Direct email links provide an alternative. The studio cannot control an external email application’s accessibility. Testing so far covers browser keyboard operation, responsive layouts, text contrast and reduced motion; a comprehensive assistive-technology and real-device audit has not been completed.</p>
+      <h2>Known limitations</h2><p>The enquiry form requires JavaScript, an internet connection and a successful spam-protection check. If Turnstile cannot complete or you encounter another barrier, email the studio directly. Testing covers browser keyboard operation, responsive layouts, text contrast and reduced motion; a comprehensive assistive-technology and real-device audit has not been completed.</p>
       <h2>Report a barrier</h2><p>Email ${contact} with the page, the task you were trying to complete, and your browser or assistive technology if you wish to share it. Ask for an alternative format or a direct way to discuss your project.</p>`,
   },
   'security.html': {
     title: 'Security reporting',
     body: `<h2>Report a problem privately</h2><p>Email ${contact}, or use <a href="https://github.com/Minecraft-paper/swiftworks/security/advisories/new">GitHub’s private vulnerability report</a>, with the affected URL or file, likely impact and the smallest safe reproduction. Do not include passwords or personal data, and do not publish an exploitable issue before contacting the studio.</p>
       <h2>Scope</h2><p>This channel covers SwiftWorks’ website and source repository. It does not authorize disruptive testing, access to another person’s information, or tests of Cloudflare, Google or other third-party systems. No bounty, reward or guaranteed response time is offered.</p>
-      <h2>Website data</h2><p>The deployed application has no login, database, uploads, payments or enquiry-delivery endpoint. Project drafts are prepared in your browser and handed to your email application. See the <a href="privacy.html">privacy notice</a> for details.</p>`,
+      <h2>Website data</h2><p>The enquiry endpoint validates submissions, verifies Turnstile on the server, limits repeated requests and stores enquiries in a private Cloudflare D1 database before notifying the studio. No public enquiry-list or database-read route is provided. The application has no customer login, uploads or payments. See the <a href="privacy.html">privacy notice</a> for details.</p>`,
   },
 };

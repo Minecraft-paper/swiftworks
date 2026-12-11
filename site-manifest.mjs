@@ -1,6 +1,6 @@
 // Deployment is an explicit list, so local files cannot become public by accident.
 export const sourceFiles = [
-  'main.js', 'enquiry.js', 'motion.js', 'ascii-background.js', 'gate-recipe.js', 'footer-art.js',
+  'main.js', 'enquiry.js', 'enquiry-form.js', 'motion.js', 'ascii-background.js', 'gate-recipe.js', 'footer-art.js',
   'assets/sea-800.webp', 'assets/sea-1600.webp', 'assets/voyage-800.webp',
   'assets/voyage-1600.webp', 'assets/silk.webp', 'assets/cartoon-800.webp', 'assets/cartoon-1600.webp',
   'assets/stage-1.webp', 'assets/stage-2.webp', 'assets/stage-3.webp',
