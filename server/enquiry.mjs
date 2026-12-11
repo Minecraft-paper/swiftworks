@@ -89,7 +89,7 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
     if (!claim) return reply(409, 'This enquiry is already being sent. Please wait.');
     // Preserve the enquiry if an upstream timeout leaves email delivery uncertain.
     const escape = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    let delivered = false, uncertain = true;
+    let delivered = false, uncertain = true, deliveryError = '';
     try {
       const response = await fetcher(env.FORM_ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Referer: enquiryOrigin + '/', Origin: enquiryOrigin },
@@ -99,8 +99,9 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
       const result = await response.json();
       delivered = response.ok && (result.success === true || result.success === 'true');
       uncertain = response.status >= 500;
-    } catch { /* Keep uncertain deliveries for manual review rather than sending twice. */ }
-    await db.prepare('UPDATE enquiries SET status=?,updated_at=? WHERE id=?').bind(delivered ? 'sent' : uncertain ? 'uncertain' : 'failed', now, data.requestId).run();
+      if (!delivered) deliveryError = JSON.stringify({ status: response.status, message: typeof result.message === 'string' ? result.message.slice(0, 300) : 'Provider did not confirm acceptance.' });
+    } catch { deliveryError = 'Delivery timed out or returned an unreadable response.'; }
+    await db.prepare('UPDATE enquiries SET status=?,delivery_error=?,updated_at=? WHERE id=?').bind(delivered ? 'sent' : uncertain ? 'uncertain' : 'failed', deliveryError || null, now, data.requestId).run();
     const cleanup = db.batch([
       db.prepare('DELETE FROM enquiry_tokens WHERE hash IN (SELECT hash FROM enquiry_tokens WHERE expires<? LIMIT 100)').bind(now),
       db.prepare('DELETE FROM enquiry_limits WHERE key IN (SELECT key FROM enquiry_limits WHERE expires<? LIMIT 100)').bind(now),

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
   email TEXT NOT NULL,
   brief TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed', 'uncertain')),
+  delivery_error TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
