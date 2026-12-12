@@ -39,6 +39,10 @@ assert.equal(messages[1].subject, 'We received your enquiry | SwiftWorks');
 assert.ok(messages[1].body.includes(payload.reference));
 assert.ok(!messages[1].body.includes(payload.brief));
 assert.ok(!messages[1].body.includes(payload.name));
+assert.ok(messages[1].htmlBody.includes(payload.reference));
+assert.ok(!messages[1].htmlBody.includes(payload.brief));
+assert.ok(!messages[1].htmlBody.includes(payload.name));
+assert.ok(!/<(?:img|script|iframe)\b|https?:\/\/(?!swiftworks\.pages\.dev\/)/i.test(messages[1].htmlBody), 'confirmation must not load trackers, fonts or remote artwork');
 assert.equal(post(signed(payload)).confirmation, 'sent');
 assert.equal(post(signed(payload)).success, true);
 assert.equal(messages.length, 2, 'signed retry must not resend either email');
@@ -84,4 +88,4 @@ assert.equal(JSON.parse(connection.attachments[0].contents).DELIVERY_SECRET, sec
 assert.ok(!connection.body.includes(secret));
 properties.delete('DELIVERY_SECRET');
 assert.equal(post(signed(data())).success, false);
-console.log('PASS: relay signatures, expiry, validated recipients, fixed confirmation text, both-message deduplication, partial failures, quota and private setup.');
+console.log('PASS: relay signatures, expiry, validated recipients, private HTML/plain-text confirmations, deduplication, partial failures, quota and private setup.');

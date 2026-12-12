@@ -66,7 +66,8 @@ acceptance. Errors preserve the visitor's text. There is no public database-read
 route. Uncertain deliveries remain in D1 for manual review, so retries cannot
 accidentally send the same enquiry twice.
 
-After delivering the studio copy, the relay sends a fixed, plain-text receipt to
+After delivering the studio copy, the relay sends a Maple/Plum HTML receipt with
+a plain-text fallback to
 the validated sender email, with the enquiry reference and Reply-To set to the
 studio. It does not echo the submitted name or brief into that email. Duplicate
 requests do not resend either message. A confirmation failure does not reject or

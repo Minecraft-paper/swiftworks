@@ -67,6 +67,7 @@ function doPost(event) {
             replyTo: STUDIO_EMAIL,
             subject: 'We received your enquiry | SwiftWorks',
             name: 'SwiftWorks',
+            htmlBody: confirmationHtml(data.reference),
             body: 'Hello,\n\nThanks for getting in touch with SwiftWorks. We have received your project enquiry and will review it. We will reply to this email address to discuss the next steps.\n\nIf you would like to add anything, just reply to this email.\n\nYour enquiry reference: ' + data.reference + '\n\nSwiftWorks\nhttps://swiftworks.pages.dev/\n\nThis confirmation was sent because this email address was used to submit an enquiry on our website. If that was not you, you can ignore it.',
           });
           result.confirmation = 'sent';
@@ -78,6 +79,33 @@ function doPost(event) {
   } catch (error) {
     return relayJson({ success: false, uncertain: attempted, message: String(error.message || 'Delivery failed.').slice(0, 200) });
   }
+}
+
+function confirmationHtml(reference) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>We received your enquiry | SwiftWorks</title></head>
+<body style="margin:0;padding:0;background-color:#F7F1E8;color:#452B3E;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Thanks for getting in touch. Your project enquiry is with SwiftWorks.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F7F1E8" style="background-color:#F7F1E8;"><tr><td align="center" style="padding:24px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;">
+<tr><td bgcolor="#452B3E" style="padding:28px 24px;background-color:#452B3E;color:#FFF5E5;font-family:Georgia,'Times New Roman',serif;font-size:40px;line-height:44px;letter-spacing:-1.5px;">SwiftWorks.</td></tr>
+<tr><td bgcolor="#FFF5E5" style="padding:32px 24px;background-color:#FFF5E5;color:#452B3E;font-family:Arial,Helvetica,sans-serif;">
+<h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:40px;font-weight:400;color:#452B3E;">Your enquiry<br>is with us.</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:26px;">Thanks for getting in touch with SwiftWorks. We’ve received your project enquiry and will review it. We’ll reply to this email address to discuss the next steps.</p>
+<p style="margin:0 0 28px;font-size:16px;line-height:26px;">Have something to add? Just reply to this email.</p>
+<p style="margin:0 0 6px;font-size:14px;line-height:22px;color:#92512F;">Your enquiry reference</p>
+<p style="margin:0;font-size:14px;line-height:22px;word-break:break-all;overflow-wrap:anywhere;color:#452B3E;">${reference}</p>
+</td></tr>
+<tr><td bgcolor="#92512F" style="padding:12px 24px 20px;background-color:#92512F;color:#FFF5E5;font-family:Arial,Helvetica,sans-serif;">
+<a href="https://swiftworks.pages.dev/" style="display:inline-block;padding:12px 0;color:#FFF5E5;font-size:16px;line-height:22px;text-decoration:underline;">Visit SwiftWorks</a>
+<p style="margin:0;font-size:13px;line-height:20px;">Independent minds. Original websites.</p>
+</td></tr>
+<tr><td style="padding:20px 12px 0;color:#452B3E;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;">This confirmation was sent because this email address was used to submit an enquiry on our website. If that wasn’t you, you can ignore it.</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body></html>`;
 }
 
 function relayJson(data) {
