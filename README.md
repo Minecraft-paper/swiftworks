@@ -66,6 +66,13 @@ acceptance. Errors preserve the visitor's text. There is no public database-read
 route. Uncertain deliveries remain in D1 for manual review, so retries cannot
 accidentally send the same enquiry twice.
 
+After delivering the studio copy, the relay sends a fixed, plain-text receipt to
+the validated sender email, with the enquiry reference and Reply-To set to the
+studio. It does not echo the submitted name or brief into that email. Duplicate
+requests do not resend either message. A confirmation failure does not reject or
+resend an enquiry already delivered to the studio; its status is recorded in the
+private delivery diagnostic. Both messages use the Google account's mail quota.
+
 Pages secrets: TURNSTILE_SECRET, ENQUIRY_SALT, DELIVERY_SECRET and FORM_ENDPOINT. The ENQUIRIES
 binding uses the private D1 database initialized with server/enquiries.sql.
 Keep secrets and enquiries out of Git and public assets. Routine cleanup removes
@@ -77,8 +84,9 @@ executing as the owner, accessible to Anyone. Run `configureRelay` once and
 authorize only email sending. It stores a private key in Script Properties and
 sends the same key as a private JSON attachment to the studio. Configure that key
 as the Pages `DELIVERY_SECRET` and the web app URL as `FORM_ENDPOINT`. Never commit
-the attachment. The relay cannot read the Gmail inbox, accepts no recipient from
-requests, rejects unsigned/expired payloads and checks the remaining send quota.
+the attachment. The relay cannot read the Gmail inbox, sends the studio copy only
+to the fixed studio address and the receipt only to the validated email field,
+rejects unsigned/expired payloads and checks the remaining send quota.
 
 ## Security and policies
 

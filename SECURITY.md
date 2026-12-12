@@ -16,6 +16,11 @@ relay checks timestamps, validates input, and cannot read the inbox. Its private
 signing key is held only in Pages secrets and Script Properties. There is no public database-read route, account system, payment
 API or upload endpoint.
 
+Sender confirmations use fixed plain text with an enquiry reference, without
+echoing visitor-supplied text or links. The validated email field is the only
+confirmation recipient. A failed confirmation never resends the studio copy;
+duplicate requests do not resend either email.
+
 Run the security regression checks after changing response headers, deployment
 files, form handling, browser storage, or dependencies:
 

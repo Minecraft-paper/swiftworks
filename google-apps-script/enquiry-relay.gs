@@ -46,7 +46,8 @@ function doPost(event) {
     if (!lock.tryLock(5000)) throw new Error('Delivery is busy. Please try again.');
     try {
       const cache = CacheService.getScriptCache();
-      if (cache.get(data.reference)) return relayJson({ success: true });
+      const receipt = cache.get(data.reference);
+      if (receipt) return relayJson(receipt === 'sent' ? { success: true, confirmation: 'not_requested' } : JSON.parse(receipt));
       if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Email delivery quota reached.');
       attempted = true;
       MailApp.sendEmail({
@@ -56,8 +57,23 @@ function doPost(event) {
         name: 'SwiftWorks enquiries',
         body: 'Name: ' + data.name + '\nEmail: ' + data.email + '\n\nTell us about your project:\n' + data.brief + '\n\nReference: ' + data.reference,
       });
-      cache.put(data.reference, 'sent', 21600);
-      return relayJson({ success: true });
+      const result = { success: true, confirmation: 'uncertain' };
+      cache.put(data.reference, JSON.stringify(result), 21600);
+      try {
+        if (MailApp.getRemainingDailyQuota() < 1) result.confirmation = 'failed';
+        else {
+          MailApp.sendEmail({
+            to: data.email,
+            replyTo: STUDIO_EMAIL,
+            subject: 'We received your enquiry | SwiftWorks',
+            name: 'SwiftWorks',
+            body: 'Hello,\n\nThanks for getting in touch with SwiftWorks. We have received your project enquiry and will review it. We will reply to this email address to discuss the next steps.\n\nIf you would like to add anything, just reply to this email.\n\nYour enquiry reference: ' + data.reference + '\n\nSwiftWorks\nhttps://swiftworks.pages.dev/\n\nThis confirmation was sent because this email address was used to submit an enquiry on our website. If that was not you, you can ignore it.',
+          });
+          result.confirmation = 'sent';
+        }
+      } catch { /* The studio copy is delivered; never resend it for a confirmation failure. */ }
+      cache.put(data.reference, JSON.stringify(result), 21600);
+      return relayJson(result);
     } finally { lock.releaseLock(); }
   } catch (error) {
     return relayJson({ success: false, uncertain: attempted, message: String(error.message || 'Delivery failed.').slice(0, 200) });

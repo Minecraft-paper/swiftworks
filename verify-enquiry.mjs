@@ -29,7 +29,7 @@ const success = async (url, options) => {
   const payload = JSON.parse(envelope.payload);
   assert.ok(Math.abs(Date.now() / 1000 - payload.timestamp) < 10);
   deliveries.push(payload);
-  return Response.json({ success: true });
+  return Response.json({ success: true, confirmation: 'sent' });
 };
 async function run(data, env, expected, fetcher = success, headers = {}) {
   const response = await handleEnquiry(request(data, headers), env, null, securityHeaders(), fetcher);
@@ -108,6 +108,19 @@ for (const result of [{ success: 'true' }, { success: false, uncertain: true, me
   await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : Response.json(result));
   assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'uncertain');
   await run({ ...data, token: crypto.randomUUID() }, env, 409);
+}
+for (const confirmation of ['failed', 'uncertain']) {
+  ({ env, sqlite } = fixture()); data = body(); let relayCalls = 0;
+  const partialDelivery = async (url, options) => {
+    if (url.includes('/siteverify')) return success(url, options);
+    relayCalls++; return Response.json({ success: true, confirmation });
+  };
+  await run(data, env, 201, partialDelivery);
+  const row = sqlite.prepare('SELECT status,delivery_error FROM enquiries WHERE id=?').get(data.requestId);
+  assert.equal(row.status, 'sent');
+  assert.equal(JSON.parse(row.delivery_error).confirmation, confirmation);
+  await run({ ...data, token: crypto.randomUUID() }, env, 200, partialDelivery);
+  assert.equal(relayCalls, 1, 'confirmation failure must not resend the enquiry');
 }
 
 const worker = (await import('./build/_worker.js')).default;

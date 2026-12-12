@@ -88,7 +88,7 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
       ON CONFLICT(id) DO UPDATE SET status='sending',updated_at=excluded.updated_at WHERE enquiries.status='failed' RETURNING id`).bind(data.requestId, payloadHash, fields.name, fields.email, fields.brief, now, now).first();
     if (!claim) return reply(409, 'This enquiry is already being sent. Please wait.');
     // Preserve the enquiry if an upstream timeout leaves email delivery uncertain.
-    let delivered = false, uncertain = true, deliveryError = '';
+    let delivered = false, uncertain = true, deliveryError = '', confirmation = 'not_requested';
     try {
       const payload = JSON.stringify({ ...fields, reference: data.requestId, timestamp: now });
       const signature = await enquiryHash('relay:' + payload, env.DELIVERY_SECRET);
@@ -102,8 +102,10 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
       const result = json ? JSON.parse(text) : null;
       // A login/error page is not a receipt; require the relay's strict JSON acknowledgement.
       delivered = response.ok && result?.success === true;
+      if (['sent', 'failed', 'uncertain'].includes(result?.confirmation)) confirmation = result.confirmation;
       uncertain = response.status >= 500 || result?.uncertain === true || (response.ok && typeof result?.success !== 'boolean');
       if (!delivered) deliveryError = JSON.stringify({ status: response.status, message: typeof result?.message === 'string' ? result.message.slice(0, 300) : 'Provider did not confirm acceptance.' });
+      else if (['failed', 'uncertain'].includes(confirmation)) deliveryError = JSON.stringify({ confirmation, message: 'Sender confirmation could not be confirmed.' });
     } catch { deliveryError = 'Delivery timed out or returned an unreadable response.'; }
     await db.prepare('UPDATE enquiries SET status=?,delivery_error=?,updated_at=? WHERE id=?').bind(delivered ? 'sent' : uncertain ? 'uncertain' : 'failed', deliveryError || null, now, data.requestId).run();
     const cleanup = db.batch([
@@ -113,7 +115,7 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
     ]).catch(() => console.warn(JSON.stringify({ event: 'enquiry_cleanup_failed' })));
     if (ctx?.waitUntil) ctx.waitUntil(cleanup); else await cleanup;
     if (!delivered) return reply(502, 'Your enquiry is saved securely, but email delivery could not be confirmed. Please email the studio directly if you need an immediate reply.');
-    console.log(JSON.stringify({ event: 'enquiry_sent', reference: data.requestId }));
+    console.log(JSON.stringify({ event: 'enquiry_sent', reference: data.requestId, confirmation }));
     return reply(201, 'Your enquiry has been sent. Thank you — we’ll reply to the email you provided.');
   } catch {
     console.error(JSON.stringify({ event: 'enquiry_unavailable', reference: data.requestId }));
