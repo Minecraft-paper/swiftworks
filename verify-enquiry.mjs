@@ -14,14 +14,16 @@ function fixture() {
     }; } }; },
     async batch(statements) { return Promise.all(statements.map(statement => statement.run())); },
   };
-  return { sqlite, env: { ENQUIRIES: db, TURNSTILE_SECRET: 'test-secret', ENQUIRY_SALT: 'test-hash-salt', FORM_ENDPOINT: 'https://formsubmit.co/ajax/private-test-destination' } };
+  return { sqlite, env: { ENQUIRIES: db, TURNSTILE_SECRET: 'test-secret', ENQUIRY_SALT: 'test-hash-salt', FORM_ENDPOINT: 'https://formsubmit.co/private-test-destination' } };
 }
 const body = () => ({ name: 'Amina & Co.', email: 'hello@example.com', brief: 'A website for our shop.\nPlease explain the next steps.', website: '', requestId: crypto.randomUUID(), token: crypto.randomUUID() });
 const request = (data = body(), headers = {}) => new Request('https://swiftworks.pages.dev/api/enquiry', { method: 'POST', headers: { Origin: 'https://swiftworks.pages.dev', 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.10', ...headers }, body: typeof data === 'string' ? data : JSON.stringify(data) });
 let deliveries = [], checks = 0;
 const success = async (url, options) => {
   if (url.includes('/siteverify')) return Response.json({ success: true, action: 'project_enquiry', hostname: 'swiftworks.pages.dev' });
-  deliveries.push(JSON.parse(options.body)); return Response.json({ success: 'true' });
+  assert.equal(options.headers['Content-Type'], 'application/x-www-form-urlencoded');
+  deliveries.push(Object.fromEntries(new URLSearchParams(options.body)));
+  return new Response('<h1>Thanks!</h1><p>The form was submitted successfully. Return to original site.</p>', { headers: { 'Content-Type': 'text/html' } });
 };
 async function run(data, env, expected, fetcher = success, headers = {}) {
   const response = await handleEnquiry(request(data, headers), env, null, securityHeaders(), fetcher);
@@ -87,6 +89,14 @@ const before = deliveries.length;
 const responses = await Promise.all([run(data, env, 201), run({ ...data, token: crypto.randomUUID() }, env, 409)]);
 assert.equal(deliveries.length, before + 1, 'concurrent duplicate sends only once');
 assert.equal(responses.length, 2);
+
+({ env, sqlite } = fixture()); data = body();
+await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : Response.json({ success: false, message: 'Rate limit exceeded.' }, { status: 429 }));
+assert.equal(JSON.parse(sqlite.prepare('SELECT delivery_error FROM enquiries WHERE id=?').get(data.requestId).delivery_error).status, 429);
+({ env, sqlite } = fixture()); data = body();
+await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : new Response('<h1>Error</h1><p>Not activated.</p>', { headers: { 'Content-Type': 'text/html' } }));
+assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'uncertain');
+await run(body(), fixture().env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : new Response('x'.repeat(65537)));
 
 const worker = (await import('./build/_worker.js')).default;
 const originalFetch = globalThis.fetch;

@@ -8,9 +8,9 @@ const enquiryJson = (status, message, headers, extra = {}) => Response.json(
   { status, headers: { ...headers, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } },
 );
 
-async function enquiryBody(request) {
-  if (Number(request.headers.get('Content-Length')) > enquiryMaxBytes) throw new RangeError();
-  const reader = request.body?.getReader();
+async function enquiryText(message, maximum = enquiryMaxBytes) {
+  if (Number(message.headers.get('Content-Length')) > maximum) throw new RangeError();
+  const reader = message.body?.getReader();
   if (!reader) throw new SyntaxError();
   const chunks = []; let length = 0;
   try {
@@ -18,13 +18,13 @@ async function enquiryBody(request) {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > enquiryMaxBytes) { await reader.cancel(); throw new RangeError(); }
+      if (length > maximum) { await reader.cancel(); throw new RangeError(); }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
   const bytes = new Uint8Array(length); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
 async function enquiryHash(value, salt) {
@@ -48,7 +48,7 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) return reply(415, 'Send the enquiry as JSON.');
   if (!env?.TURNSTILE_SECRET || !env.ENQUIRY_SALT || !env.FORM_ENDPOINT || !env.ENQUIRIES) return reply(503, 'The form is temporarily unavailable. Please email the studio directly.');
   let data;
-  try { data = await enquiryBody(request); }
+  try { data = JSON.parse(await enquiryText(request)); }
   catch (error) { return reply(error instanceof RangeError ? 413 : 400, 'The form could not be read. Keep your brief under 5,000 characters.'); }
   if (!data || typeof data !== 'object' || Array.isArray(data) || ['name', 'email', 'brief', 'token', 'requestId'].some(key => typeof data[key] !== 'string')) return reply(400, 'Please complete all fields.');
   if (data.website) return reply(403, 'The enquiry could not be accepted. Please email the studio if this continues.');
@@ -92,14 +92,18 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
     let delivered = false, uncertain = true, deliveryError = '';
     try {
       const response = await fetcher(env.FORM_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Referer: enquiryOrigin + '/', Origin: enquiryOrigin },
-        body: JSON.stringify({ name: escape(fields.name), email: fields.email, message: escape(fields.brief), reference: data.requestId, _subject: 'SwiftWorks project enquiry', _replyto: fields.email, _template: 'table', _captcha: 'false', _url: enquiryOrigin + '/' }),
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Referer: enquiryOrigin + '/', Origin: enquiryOrigin },
+        body: new URLSearchParams({ name: escape(fields.name), email: fields.email, message: escape(fields.brief), reference: data.requestId, _subject: 'SwiftWorks project enquiry', _replyto: fields.email, _template: 'table', _captcha: 'false', _url: enquiryOrigin + '/' }),
         signal: AbortSignal.timeout(18000),
       });
-      const result = await response.json();
-      delivered = response.ok && (result.success === true || result.success === 'true');
-      uncertain = response.status >= 500;
-      if (!delivered) deliveryError = JSON.stringify({ status: response.status, message: typeof result.message === 'string' ? result.message.slice(0, 300) : 'Provider did not confirm acceptance.' });
+      const text = await enquiryText(response, 65536);
+      const json = (response.headers.get('Content-Type') || '').includes('application/json');
+      const result = json ? JSON.parse(text) : null;
+      // A 200 error page is not a receipt: require the provider's explicit acknowledgement.
+      const receipt = /<h1>\s*Thanks!\s*<\/h1>\s*<p>\s*The form was submitted successfully\./i.test(text);
+      delivered = response.ok && (json ? result.success === true || result.success === 'true' : receipt);
+      uncertain = response.status >= 500 || (response.ok && !json && !receipt);
+      if (!delivered) deliveryError = JSON.stringify({ status: response.status, message: typeof result?.message === 'string' ? result.message.slice(0, 300) : 'Provider did not confirm acceptance.' });
     } catch { deliveryError = 'Delivery timed out or returned an unreadable response.'; }
     await db.prepare('UPDATE enquiries SET status=?,delivery_error=?,updated_at=? WHERE id=?').bind(delivered ? 'sent' : uncertain ? 'uncertain' : 'failed', deliveryError || null, now, data.requestId).run();
     const cleanup = db.batch([
