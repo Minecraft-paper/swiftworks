@@ -59,16 +59,26 @@ masters, and environment files are excluded from Git.
 The form sends name, email and project brief to the same-origin Pages Worker.
 The Worker verifies the Turnstile token, hostname and action, validates bounded
 input, checks a honeypot and uses D1 to limit requests and reject token replay.
-It stores enquiries privately before FormSubmit forwards them to the studio's
-Gmail inbox. The browser shows success only after the delivery service confirms
+It stores enquiries privately before a Google Apps Script relay sends them to the
+studio's fixed Gmail inbox. Requests to the relay carry an HMAC signature and a
+short-lived timestamp. The browser shows success only after the delivery service confirms
 acceptance. Errors preserve the visitor's text. There is no public database-read
 route. Uncertain deliveries remain in D1 for manual review, so retries cannot
 accidentally send the same enquiry twice.
 
-Pages secrets: TURNSTILE_SECRET, ENQUIRY_SALT and FORM_ENDPOINT. The ENQUIRIES
+Pages secrets: TURNSTILE_SECRET, ENQUIRY_SALT, DELIVERY_SECRET and FORM_ENDPOINT. The ENQUIRIES
 binding uses the private D1 database initialized with server/enquiries.sql.
 Keep secrets and enquiries out of Git and public assets. Routine cleanup removes
 database copies older than 90 days during subsequent submissions.
+
+The relay source is `google-apps-script/enquiry-relay.gs`; it is excluded from
+public website assets. Deploy it from the studio's Google account as a web app
+executing as the owner, accessible to Anyone. Run `configureRelay` once and
+authorize only email sending. It stores a private key in Script Properties and
+sends the same key as a private JSON attachment to the studio. Configure that key
+as the Pages `DELIVERY_SECRET` and the web app URL as `FORM_ENDPOINT`. Never commit
+the attachment. The relay cannot read the Gmail inbox, accepts no recipient from
+requests, rejects unsigned/expired payloads and checks the remaining send quota.
 
 ## Security and policies
 

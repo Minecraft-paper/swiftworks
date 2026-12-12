@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { createHmac } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { handleEnquiry } from './server/enquiry.mjs';
 import { securityHeaders } from './site-security.mjs';
@@ -14,16 +15,21 @@ function fixture() {
     }; } }; },
     async batch(statements) { return Promise.all(statements.map(statement => statement.run())); },
   };
-  return { sqlite, env: { ENQUIRIES: db, TURNSTILE_SECRET: 'test-secret', ENQUIRY_SALT: 'test-hash-salt', FORM_ENDPOINT: 'https://formsubmit.co/private-test-destination' } };
+  return { sqlite, env: { ENQUIRIES: db, TURNSTILE_SECRET: 'test-secret', ENQUIRY_SALT: 'test-hash-salt', DELIVERY_SECRET: 'test-relay-key', FORM_ENDPOINT: 'https://script.google.com/macros/s/test-relay/exec' } };
 }
 const body = () => ({ name: 'Amina & Co.', email: 'hello@example.com', brief: 'A website for our shop.\nPlease explain the next steps.', website: '', requestId: crypto.randomUUID(), token: crypto.randomUUID() });
 const request = (data = body(), headers = {}) => new Request('https://swiftworks.pages.dev/api/enquiry', { method: 'POST', headers: { Origin: 'https://swiftworks.pages.dev', 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.10', ...headers }, body: typeof data === 'string' ? data : JSON.stringify(data) });
 let deliveries = [], checks = 0;
 const success = async (url, options) => {
   if (url.includes('/siteverify')) return Response.json({ success: true, action: 'project_enquiry', hostname: 'swiftworks.pages.dev' });
-  assert.equal(options.headers['Content-Type'], 'application/x-www-form-urlencoded');
-  deliveries.push(Object.fromEntries(new URLSearchParams(options.body)));
-  return new Response('<h1>Thanks!</h1><p>The form was submitted successfully. Return to original site.</p>', { headers: { 'Content-Type': 'text/html' } });
+  assert.equal(options.headers['Content-Type'], 'application/json');
+  const envelope = JSON.parse(options.body);
+  assert.equal(envelope.signature, createHmac('sha256', 'test-relay-key').update('relay:' + envelope.payload).digest('hex'));
+  assert.ok(!options.body.includes('test-relay-key'), 'the relay secret must never be transmitted');
+  const payload = JSON.parse(envelope.payload);
+  assert.ok(Math.abs(Date.now() / 1000 - payload.timestamp) < 10);
+  deliveries.push(payload);
+  return Response.json({ success: true });
 };
 async function run(data, env, expected, fetcher = success, headers = {}) {
   const response = await handleEnquiry(request(data, headers), env, null, securityHeaders(), fetcher);
@@ -35,9 +41,9 @@ async function run(data, env, expected, fetcher = success, headers = {}) {
 let { env, sqlite } = fixture(), data = body();
 await run(data, env, 201);
 assert.equal(deliveries.length, 1);
-assert.equal(deliveries[0].name, 'Amina &amp; Co.');
+assert.equal(deliveries[0].name, 'Amina & Co.');
 assert.equal(deliveries[0].email, data.email);
-assert.equal(deliveries[0].message, data.brief);
+assert.equal(deliveries[0].brief, data.brief);
 assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'sent');
 await run({ ...data, token: crypto.randomUUID() }, env, 200);
 assert.equal(deliveries.length, 1, 'retry must not send a second email');
@@ -76,7 +82,7 @@ for (let i = 0; i < 3; i++) await run(body(), env, 201);
 await run(body(), env, 429);
 
 ({ env, sqlite } = fixture()); data = body();
-await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : Response.json({ success: 'false', message: 'not activated' }));
+await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : Response.json({ success: false, message: 'Delivery is not configured.' }));
 assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'failed');
 await run({ ...data, token: crypto.randomUUID() }, env, 201);
 ({ env, sqlite } = fixture()); data = body();
@@ -97,6 +103,12 @@ assert.equal(JSON.parse(sqlite.prepare('SELECT delivery_error FROM enquiries WHE
 await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : new Response('<h1>Error</h1><p>Not activated.</p>', { headers: { 'Content-Type': 'text/html' } }));
 assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'uncertain');
 await run(body(), fixture().env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : new Response('x'.repeat(65537)));
+for (const result of [{ success: 'true' }, { success: false, uncertain: true, message: 'Mail service timeout.' }]) {
+  ({ env, sqlite } = fixture()); data = body();
+  await run(data, env, 502, async (url, options) => url.includes('/siteverify') ? success(url, options) : Response.json(result));
+  assert.equal(sqlite.prepare('SELECT status FROM enquiries WHERE id=?').get(data.requestId).status, 'uncertain');
+  await run({ ...data, token: crypto.randomUUID() }, env, 409);
+}
 
 const worker = (await import('./build/_worker.js')).default;
 const originalFetch = globalThis.fetch;
@@ -104,7 +116,7 @@ try {
   globalThis.fetch = success;
   assert.equal((await worker.fetch(request(body()), fixture().env)).status, 201);
   for (const method of ['GET', 'HEAD', 'DELETE', 'OPTIONS']) assert.equal((await worker.fetch(new Request('https://swiftworks.pages.dev/api/enquiry', { method }), fixture().env)).status, 405);
-  for (const path of ['server/enquiry.mjs', 'server/enquiries.sql', '.env.enquiry.json']) assert.equal((await worker.fetch(new Request('https://swiftworks.pages.dev/' + path))).status, 404);
+  for (const path of ['server/enquiry.mjs', 'server/enquiries.sql', 'google-apps-script/enquiry-relay.gs', '.env.enquiry.json']) assert.equal((await worker.fetch(new Request('https://swiftworks.pages.dev/' + path))).status, 404);
 } finally { globalThis.fetch = originalFetch; }
 await fs.writeFile('verification/enquiry-checks.json', JSON.stringify({ checks, delivery: 'mock provider', replay: 'rejected', duplicates: 'one email', rateLimits: 'passed', privateRoutes: '404', validation: 'passed', failurePersistence: 'passed' }, null, 2));
 console.log(`PASS: ${checks} enquiry cases, real SQLite statements, Turnstile action/hostname checks, replay protection, limits, duplicate handling and delivery failures.`);

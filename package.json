@@ -9,7 +9,7 @@
     "verify": "node verify.mjs",
     "verify:security": "node verify-security.mjs",
     "verify:seo": "node verify-seo.mjs",
-    "verify:enquiry": "node verify-enquiry.mjs"
+    "verify:enquiry": "node verify-enquiry.mjs && node verify-enquiry-relay.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",

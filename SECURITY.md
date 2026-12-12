@@ -10,8 +10,10 @@ This policy does not authorize access to systems or promise a bounty.
 The site serves an explicit asset allowlist and a same-origin POST /api/enquiry
 endpoint. The endpoint verifies Turnstile server-side, checks its hostname and
 action, rejects token replay, bounds and validates input, and uses D1 counters
-to limit abuse. Enquiries are stored privately before FormSubmit forwards them
-to the studio. There is no public database-read route, account system, payment
+to limit abuse. Enquiries are stored privately before an HMAC-authenticated
+Google Apps Script relay sends them to the studio's fixed Gmail address. The
+relay checks timestamps, validates input, and cannot read the inbox. Its private
+signing key is held only in Pages secrets and Script Properties. There is no public database-read route, account system, payment
 API or upload endpoint.
 
 Run the security regression checks after changing response headers, deployment

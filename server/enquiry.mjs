@@ -46,7 +46,7 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (request.headers.get('Origin') !== enquiryOrigin || request.headers.get('Sec-Fetch-Site') === 'cross-site') return reply(403, 'Please send this form from the SwiftWorks website.');
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) return reply(415, 'Send the enquiry as JSON.');
-  if (!env?.TURNSTILE_SECRET || !env.ENQUIRY_SALT || !env.FORM_ENDPOINT || !env.ENQUIRIES) return reply(503, 'The form is temporarily unavailable. Please email the studio directly.');
+  if (!env?.TURNSTILE_SECRET || !env.ENQUIRY_SALT || !env.DELIVERY_SECRET || !env.FORM_ENDPOINT || !env.ENQUIRIES) return reply(503, 'The form is temporarily unavailable. Please email the studio directly.');
   let data;
   try { data = JSON.parse(await enquiryText(request)); }
   catch (error) { return reply(error instanceof RangeError ? 413 : 400, 'The form could not be read. Keep your brief under 5,000 characters.'); }
@@ -88,21 +88,21 @@ export async function handleEnquiry(request, env, ctx, headers, fetcher = fetch)
       ON CONFLICT(id) DO UPDATE SET status='sending',updated_at=excluded.updated_at WHERE enquiries.status='failed' RETURNING id`).bind(data.requestId, payloadHash, fields.name, fields.email, fields.brief, now, now).first();
     if (!claim) return reply(409, 'This enquiry is already being sent. Please wait.');
     // Preserve the enquiry if an upstream timeout leaves email delivery uncertain.
-    const escape = value => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     let delivered = false, uncertain = true, deliveryError = '';
     try {
+      const payload = JSON.stringify({ ...fields, reference: data.requestId, timestamp: now });
+      const signature = await enquiryHash('relay:' + payload, env.DELIVERY_SECRET);
       const response = await fetcher(env.FORM_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Referer: enquiryOrigin + '/', Origin: enquiryOrigin },
-        body: new URLSearchParams({ name: escape(fields.name), email: fields.email, message: escape(fields.brief), reference: data.requestId, _subject: 'SwiftWorks project enquiry', _replyto: fields.email, _template: 'table', _captcha: 'false', _url: enquiryOrigin + '/' }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload, signature }),
         signal: AbortSignal.timeout(18000),
       });
       const text = await enquiryText(response, 65536);
       const json = (response.headers.get('Content-Type') || '').includes('application/json');
       const result = json ? JSON.parse(text) : null;
-      // A 200 error page is not a receipt: require the provider's explicit acknowledgement.
-      const receipt = /<h1>\s*Thanks!\s*<\/h1>\s*<p>\s*The form was submitted successfully\./i.test(text);
-      delivered = response.ok && (json ? result.success === true || result.success === 'true' : receipt);
-      uncertain = response.status >= 500 || (response.ok && !json && !receipt);
+      // A login/error page is not a receipt; require the relay's strict JSON acknowledgement.
+      delivered = response.ok && result?.success === true;
+      uncertain = response.status >= 500 || result?.uncertain === true || (response.ok && typeof result?.success !== 'boolean');
       if (!delivered) deliveryError = JSON.stringify({ status: response.status, message: typeof result?.message === 'string' ? result.message.slice(0, 300) : 'Provider did not confirm acceptance.' });
     } catch { deliveryError = 'Delivery timed out or returned an unreadable response.'; }
     await db.prepare('UPDATE enquiries SET status=?,delivery_error=?,updated_at=? WHERE id=?').bind(delivered ? 'sent' : uncertain ? 'uncertain' : 'failed', deliveryError || null, now, data.requestId).run();
